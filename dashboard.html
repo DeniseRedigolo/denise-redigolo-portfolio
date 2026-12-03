@@ -134,6 +134,23 @@
   .ai p{font-size:14.5px;color:#dfe1ea}
   .ai .mt{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
   .ai .mt b{color:var(--branco);font-weight:600}
+
+  /* grade de indicadores sem sobra na última linha */
+  .tiles:has(> .tile:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}
+  .tiles:has(> .tile:nth-child(5):last-child){grid-template-columns:repeat(3,1fr)}
+  @media (min-width:1040px){.tiles:has(> .tile:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)}}
+  @media (max-width:560px){.tiles:has(> .tile:nth-child(6):last-child){grid-template-columns:repeat(2,1fr)}.tiles:has(> .tile:nth-child(5):last-child){grid-template-columns:repeat(2,1fr)}.tiles:has(> .tile:nth-child(5):last-child)>.tile:last-child{grid-column:1/-1}}
+  /* legenda */
+  .gloss{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .gloss h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:10px}
+  .gloss dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 22px}
+  .gloss dt{font-size:13.5px;font-weight:600;color:var(--branco)}
+  .gloss dd{font-size:13px;color:var(--muted);margin-bottom:4px}
+  .gloss details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .gloss summary{cursor:pointer;font-size:14px;color:var(--azul2);font-weight:500;min-height:36px;display:flex;align-items:center}
+  .gloss .mp{font-size:13.5px;color:var(--muted);margin:6px 0 8px;max-width:760px}
+  .gloss .mp b{color:var(--branco)}
+  .gloss tr.on td{color:var(--branco);font-weight:600}
   .tip{position:fixed;z-index:50;pointer-events:none;background:#08080b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:#e6e8ef;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none}
   .tip b{color:#fff}
   .tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
@@ -416,12 +433,49 @@ function line(title,sub,keys,fmt,labelsFn){return mk({type:'line',title:title,su
 function st(p){return p>=100?['ok','✓ Atingida']:p>=90?['wr','▲ Atenção']:['bd','▼ Abaixo']}
 function barsOf(k,sub){var d=K[k];return mk({type:'bars',title:T(d),sub:sub||'Por mês',labels:ml(),v:sl(d.v),fmt:F[d.kind],c:C[0]})}
 
+
+/* ====== legenda dos indicadores ====== */
+var DEF={
+ mrr:['Receita recorrente mensal: soma do que os clientes pagam por mês.','Soma dos prêmios mensais das apólices ativas.'],
+ novomrr:['Receita recorrente mensal vinda de clientes que entraram no mês.','Prêmios mensais de apólices novas, emitidas no mês.'],
+ expmrr:['Receita extra de quem já era cliente, por upsell e cross-sell.','Prêmios extras de segurados que ampliaram coberturas ou contrataram outro produto.'],
+ cac:['Custo de aquisição de cliente: gasto de Marketing e Vendas ÷ novos clientes.','Gasto de Marketing e Vendas ÷ novas apólices.'],
+ churn:['% da base (ou da receita) perdida no período.','% de apólices canceladas ou não renovadas no período.'],
+ ret:['O inverso do churn: 100% − churn.','% de apólices que se mantêm ativas (persistência).'],
+ ltvcac:['Valor do cliente ao longo da vida (LTV) ÷ CAC. Acima de 3x costuma indicar aquisição saudável.','Valor do segurado ao longo da vida ÷ custo de aquisição. Acima de 3x costuma indicar aquisição saudável.'],
+ share:['Parcela do mercado-alvo atendida pela empresa: receita da empresa ÷ receita do mercado.','Parcela do mercado-alvo atendida pela seguradora: prêmios da empresa ÷ prêmios do mercado.'],
+ novos:['Clientes que assinaram no mês.','Apólices emitidas no mês.'],
+ conv:['% de leads ou trials que viram clientes.','% de cotações que viram contratação.'],
+ pipe:['Receita mensal potencial das oportunidades abertas.','Prêmios potenciais das cotações em andamento.'],
+ win:['Negócios ganhos ÷ (ganhos + perdidos).','Negócios ganhos ÷ (ganhos + perdidos).'],
+ adocao:['% dos clientes que usam a nova funcionalidade.','% dos segurados que usam o novo recurso digital.'],
+ ativos:['Usuários que usam o produto ao menos uma vez no mês (MAU).','Segurados que usam o app ou o portal ao menos uma vez no mês.'],
+ engaj:['Uso recorrente: usuários ativos por dia ÷ ativos no mês (DAU/MAU).','Uso recorrente: segurados ativos por dia ÷ ativos no mês.'],
+ cross:['% de clientes que contrataram outro produto.','% de segurados que contrataram um produto complementar.'],
+ upsell:['% de clientes que ampliaram o plano contratado.','% de segurados que ampliaram as coberturas.'],
+ ativ:['% de novos usuários que chegaram à primeira ação de valor.','% de novos clientes ou parceiros que completaram a ativação.'],
+ jornada:['% que concluiu todas as etapas de boas-vindas.','% que concluiu todas as etapas de boas-vindas da apólice.'],
+ ttv:['Time to Value: dias entre a contratação e o primeiro benefício percebido.','Dias entre a contratação e o primeiro benefício percebido pelo segurado.'],
+ ret30:['% de clientes ainda ativos 30 dias depois de começar.','% de apólices ativas 30 dias após a emissão.'],
+ churnini:['% de clientes perdidos nos primeiros 30 dias.','% de apólices canceladas nos primeiros 30 dias.'],
+ nps:['Nota de recomendação coletada logo após a contratação.','Nota de recomendação coletada logo após a contratação.'],
+ nrr:['Receita da base atual depois de expansões e perdas, comparada ao início (mensal).','Prêmios da base atual depois de ampliações e perdas, comparados ao início (mensal).'],
+ brand:['% do mercado-alvo que conhece a marca.','% do mercado-alvo que conhece a marca.']
+};
+function gloss(s){
+  var i=S.se==='saas'?0:1,mod=i?'Seguros':'SaaS';
+  var rows=[['Novo MRR','Prêmios de novos negócios'],['Churn','Cancelamento ou não renovação'],['Retenção','Persistência das apólices'],['Conversão de trial','Conversão de cotação em contratação'],['Upsell','Ampliação de coberturas'],['Cross-sell','Contratação de produtos complementares'],['Ativação de usuários','Ativação de clientes ou parceiros'],['Receita por canal','Prêmios por canal de distribuição']];
+  var h='<div class="gloss"><h3>Legenda dos indicadores · modelo '+mod+'</h3><dl>'+s.k.map(function(k){return DEF[k]?'<div><dt>'+T(K[k])+'</dt><dd>'+DEF[k][i]+'</dd></div>':''}).join('')+'</dl>';
+  h+='<details><summary>Como o vocabulário muda com o modelo de negócio</summary><p class="mp"><b>SaaS</b> é software vendido por assinatura, com receita recorrente mensal (MRR). <b>Seguros</b> vende apólices, com prêmios pagos por quem contrata. Ao alternar o modelo, os mesmos indicadores ganham o nome usado em cada setor. A conta é a mesma, muda a palavra.</p><div class="tbl" style="overflow-x:auto"><table><caption>Equivalência de termos</caption><tr><th>SaaS</th><th>Seguros</th></tr>'+rows.map(function(r){return '<tr class="'+'">'+'<td'+(i?'':' style="color:#fff;font-weight:600"')+'>'+r[0]+'</td><td'+(i?' style="color:#fff;font-weight:600"':'')+'>'+r[1]+'</td></tr>'}).join('')+'</table></div></details></div>';
+  return h}
+
 /* ====== Página 1 ====== */
 function p1(){
   var s=SC[S.sc],g=s.goals,k=K[s.main];
   var h=head(1,'Visão executiva','Cenário selecionado: <b>'+s.n+'</b>. Os KPIs abaixo são os que importam para este momento do produto.');
   h+='<div class="info"><div><b>Objetivo</b>'+s.obj+'</div><div><b>O que medir</b>'+s.mede+'</div></div>';
   h+=tiles(s.k);
+  h+=gloss(s);
   h+='<div class="sub-h">Evolução e metas</div><div class="grid2">';
   h+=mk({type:'bars',title:s.mt+(k.kind==='brlk'?' (R$ mil)':''),sub:'Mês a mês no período selecionado',labels:ml(),v:sl(k.v),fmt:F[k.kind],c:C[0]});
   h+='<div class="cc"><h3>Atingimento de metas estratégicas</h3><p class="sub">Realizado em relação à meta (dados fictícios)</p><div class="goals" style="margin-top:14px">'+
