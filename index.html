@@ -72,6 +72,31 @@
   footer b{color:var(--branco)}
   footer a{color:var(--azul2);text-decoration:none;padding:6px 0;display:inline-block}
   footer a:hover{text-decoration:underline}
+
+  /* destaque do dashboard */
+  a.feat{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--azul);border-radius:18px;padding:18px;margin-top:14px;transition:.2s}
+  a.feat:hover{background:var(--card2);transform:translateY(-2px);box-shadow:0 10px 30px rgba(33,96,232,.18)}
+  .fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .fbar b{font-size:14px;color:var(--branco)}
+  .fbar span{font-size:12px;color:var(--muted2)}
+  .ftiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+  .ft{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .ft i{display:block;font-style:normal;font-size:11.5px;color:var(--muted2)}
+  .ft b{display:block;font-size:19px;color:var(--branco);line-height:1.2}
+  .ft u{text-decoration:none;font-size:11.5px;font-weight:600;color:#4cd464}
+  .frow{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:10px}
+  .fbox{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .fbox h4{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:8px}
+  .fbox svg{display:block;width:100%;height:auto}
+  .fg{display:grid;gap:9px}
+  .fg div{font-size:12px;color:#c5c8d4}
+  .fg div span{float:right;font-weight:600}
+  .fg em{display:block;clear:both;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:3px}
+  .fg em i{display:block;height:6px;border-radius:3px}
+  .fcta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:14px}
+  .fcta ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:#c5c8d4}
+  .fcta li::before{content:"✓ ";color:var(--azul2);font-weight:700}
+  @media (max-width:600px){.frow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -93,11 +118,30 @@
   </div>
 
   <nav class="jump" id="jump" aria-label="Ir para a seção">
+    <a href="#destaque" data-go="destaque">Dashboard</a>
     <a href="#pecas" data-go="pecas">As quatro peças</a>
     <a href="#conexao" data-go="conexao">Como se conectam</a>
     <a href="#video" data-go="video">Outro uso de IA</a>
     <a href="#contato" data-go="contato">Contato</a>
   </nav>
+
+  <section id="destaque">
+    <div class="sec-n">Destaque</div>
+    <h2>Dashboard de Performance de Product Marketing</h2>
+    <p class="sec-d">Mede o resultado do marketing de produto por cenário e transforma o número em hipótese e ação. Clique na prévia para abrir e mexer nos filtros.</p>
+    <a class="feat" href="dashboard.html" aria-label="Abrir o Dashboard de Performance de Product Marketing">
+      <div class="fbar"><b>Visão executiva · cenário consolidado</b><span>Prévia com dados fictícios</span></div>
+      <div class="ftiles" aria-hidden="true"><div class="ft"><i>MRR</i><b>R$ 480 mil</b><u>▲ +50,0%</u></div><div class="ft"><i>Novo MRR</i><b>R$ 41 mil</b><u>▲ +24,2%</u></div><div class="ft"><i>CAC</i><b>R$ 1.240</b><u>▼ −14,1%</u></div><div class="ft"><i>Churn</i><b>2,8%</b><u>▼ −0,5 p.p.</u></div><div class="ft"><i>LTV/CAC</i><b>4,2x</b><u>▲ +16,7%</u></div><div class="ft"><i>Market share</i><b>8,4%</b><u>▲ +0,5 p.p.</u></div></div>
+      <div class="frow" aria-hidden="true">
+        <div class="fbox"><h4>Evolução do MRR (R$ mil)</h4><svg viewBox="0 0 300 120" role="img" aria-label="MRR de 320 mil em junho a 480 mil em novembro"><rect x="14" y="42.7" width="26" height="53.3" rx="4" fill="#3d86ff"/><text x="27" y="112" text-anchor="middle" font-size="10" fill="#8b8fa1">jun</text><text x="27" y="38.7" text-anchor="middle" font-size="10" font-weight="700" fill="#ebebeb">R$ 320 mil</text><rect x="61" y="38.0" width="26" height="58.0" rx="4" fill="#3d86ff"/><text x="74" y="112" text-anchor="middle" font-size="10" fill="#8b8fa1">jul</text><rect x="108" y="35.7" width="26" height="60.3" rx="4" fill="#3d86ff"/><text x="121" y="112" text-anchor="middle" font-size="10" fill="#8b8fa1">ago</text><rect x="155" y="29.2" width="26" height="66.8" rx="4" fill="#3d86ff"/><text x="168" y="112" text-anchor="middle" font-size="10" fill="#8b8fa1">set</text><rect x="202" y="24.8" width="26" height="71.2" rx="4" fill="#3d86ff"/><text x="215" y="112" text-anchor="middle" font-size="10" fill="#8b8fa1">out</text><rect x="249" y="16.0" width="26" height="80.0" rx="4" fill="#3d86ff"/><text x="262" y="112" text-anchor="middle" font-size="10" fill="#8b8fa1">nov</text><text x="262" y="12.0" text-anchor="middle" font-size="10" font-weight="700" fill="#ebebeb">R$ 480 mil</text></svg></div>
+        <div class="fbox"><h4>Atingimento de metas</h4><div class="fg"><div>Aquisição<span style="color:#4cd464">100% ✓ Atingida</span><em><i style="width:83%;background:#0aac23"></i></em></div><div>Conversão<span style="color:#4cd464">108% ✓ Atingida</span><em><i style="width:90%;background:#0aac23"></i></em></div><div>Receita e expansão<span style="color:#f2b64a">93% ▲ Atenção</span><em><i style="width:78%;background:#d28e05"></i></em></div><div>Retenção<span style="color:#4cd464">104% ✓ Atingida</span><em><i style="width:87%;background:#0aac23"></i></em></div></div></div>
+      </div>
+      <div class="fcta">
+        <ul><li>5 cenários estratégicos</li><li>6 páginas de análise</li><li>Hipóteses e próximas ações</li></ul>
+        <span class="btn">Abrir o dashboard</span>
+      </div>
+    </a>
+  </section>
 
   <section id="pecas">
     <div class="sec-n">Por onde começar</div>
@@ -160,7 +204,7 @@
   var bar=document.getElementById('jump');
   function go(id){var e=document.getElementById(id);if(!e)return;var y=e.getBoundingClientRect().top+window.pageYOffset-bar.offsetHeight-8;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
   bar.addEventListener('click',function(e){var a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.getAttribute('data-go'))}});
-  var ids=['pecas','conexao','video','contato'],tk=0;
+  var ids=['destaque','pecas','conexao','video','contato'],tk=0;
   function mark(){var h=bar.offsetHeight+24,cur='';ids.forEach(function(i){var e=document.getElementById(i);if(e&&e.getBoundingClientRect().top<=h)cur=i});
     bar.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-go')===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
   window.addEventListener('scroll',function(){if(!tk){tk=requestAnimationFrame(function(){tk=0;mark()})}},{passive:true});
