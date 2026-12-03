@@ -5,78 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Denise Redigolo da Silva">
 <title>Case: playbook de produto com IA</title>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
 <style>
   /* Layout: página de case em coluna única, tema escuro. Cabeçalho, problema, abordagem em 4 cards, meu papel, resultados em números, aprendizados e chamada para a demonstração. */
   :root{
     color-scheme: dark;
-    --roxo:#4f0072; --roxo3:#72338d; --roxo4:#844d9c;
-    --magenta:#ff005e; --magenta2:#ff4d8c;
+    --preto:#1a1a26; --cinza3:#2f3a52; --cinza4:#4a6aa8;
+    --azul:#2160e8; --azul2:#6aa0ff;
     --claro:#ebebeb; --branco:#ffffff;
-    --bg:#181318; --card:#241a28; --card2:#2e2233; --line:rgba(255,255,255,.12);
-    --muted:#b9a8c2; --muted2:#9a8aa3;
-    --font:'General Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --bg:#0d0d12; --card:#15151c; --card2:#1d1d27; --line:rgba(255,255,255,.12);
+    --muted:#b3b6c4; --muted2:#8b8fa1;
+    --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{background:var(--bg)}
   body{font-family:var(--font);background:var(--bg);color:var(--claro);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;
-    background-image:radial-gradient(1200px 600px at 80% -10%, rgba(79,0,114,.35), transparent 60%),
-                     radial-gradient(900px 500px at -10% 110%, rgba(255,0,94,.12), transparent 55%)}
+    background-image:radial-gradient(1200px 600px at 80% -10%, rgba(33,96,232,.16), transparent 60%),
+                     radial-gradient(900px 500px at -10% 110%, rgba(33,96,232,.12), transparent 55%)}
   .wrap{max-width:960px;margin:0 auto;padding:44px max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left))}
-  :focus-visible{outline:3px solid var(--magenta2);outline-offset:2px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta2);font-weight:600;margin-bottom:14px}
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--magenta);display:inline-block}
+  :focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:14px}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--azul);display:inline-block}
   h1{font-size:clamp(30px,5.4vw,50px);line-height:1.08;font-weight:600;color:var(--branco);letter-spacing:-.02em;margin-bottom:14px;text-wrap:balance}
-  h1 .hl{color:var(--magenta2)}
+  h1 .hl{color:var(--azul2)}
   h2{font-size:26px;color:var(--branco);font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
   h3{font-size:17px;color:var(--branco);font-weight:600;margin:6px 0}
-  .lead{font-size:18px;color:#cdbcd6;max-width:720px}
+  .lead{font-size:18px;color:#c5c8d4;max-width:720px}
   .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-  .chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13.5px;color:#cdbcd6}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13.5px;color:#c5c8d4}
   .chip b{color:var(--branco);font-weight:600}
   section{margin-top:44px}
-  .sec-n{font-size:12px;letter-spacing:.12em;color:var(--magenta2);font-weight:600;text-transform:uppercase;margin-bottom:6px}
-  p.t{color:#cdbcd6;font-size:16px;max-width:720px;margin-top:8px}
+  .sec-n{font-size:12px;letter-spacing:.12em;color:var(--azul2);font-weight:600;text-transform:uppercase;margin-bottom:6px}
+  p.t{color:#c5c8d4;font-size:16px;max-width:720px;margin-top:8px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
   .card p{font-size:14px;color:var(--muted)}
-  .card .n{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--magenta2)}
+  .card .n{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--azul2)}
   ul.list{list-style:none;display:grid;gap:10px;margin-top:14px;max-width:760px}
-  ul.list li{padding-left:22px;position:relative;color:#cdbcd6;font-size:15.5px}
-  ul.list li::before{content:"";position:absolute;left:0;top:10px;width:8px;height:8px;border-radius:50%;background:var(--roxo4)}
+  ul.list li{padding-left:22px;position:relative;color:#c5c8d4;font-size:15.5px}
+  ul.list li::before{content:"";position:absolute;left:0;top:10px;width:8px;height:8px;border-radius:50%;background:var(--cinza4)}
   ul.list li b{color:var(--branco);font-weight:600}
-  .flow{font-size:14.5px;background:rgba(79,0,114,.22);border-left:2px solid var(--magenta);border-radius:0 8px 8px 0;padding:10px 14px;color:#e3d4ea;margin-top:16px;max-width:760px}
-  .num{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-left:3px solid var(--magenta);border-radius:14px;padding:18px}
-  .num .big{font-size:30px;font-weight:600;color:var(--magenta2);line-height:1.1;letter-spacing:-.01em}
+  .flow{font-size:14.5px;background:rgba(33,96,232,.10);border-left:2px solid var(--azul);border-radius:0 8px 8px 0;padding:10px 14px;color:#dfe1ea;margin-top:16px;max-width:760px}
+  .num{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-left:3px solid var(--azul);border-radius:14px;padding:18px}
+  .num .big{font-size:30px;font-weight:600;color:var(--azul2);line-height:1.1;letter-spacing:-.01em}
   .num p{font-size:14px;color:var(--muted);margin-top:6px}
   .num .src{font-size:12px;color:var(--muted2);margin-top:8px}
-  .cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--magenta);border-radius:16px;padding:22px 24px}
-  .cta p{color:#cdbcd6;font-size:15px;max-width:520px}
-  .btn{display:inline-block;font-family:inherit;font-size:15px;font-weight:600;text-decoration:none;color:var(--branco);background:var(--magenta);border:1px solid var(--magenta);border-radius:10px;padding:11px 20px;transition:.2s}
-  .btn:hover{background:var(--magenta2);border-color:var(--magenta2)}
+  .cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--azul);border-radius:16px;padding:22px 24px}
+  .cta p{color:#c5c8d4;font-size:15px;max-width:520px}
+  .btn{display:inline-block;font-family:inherit;font-size:15px;font-weight:600;text-decoration:none;color:var(--branco);background:var(--azul);border:1px solid var(--azul);border-radius:10px;padding:11px 20px;transition:.2s}
+  .btn:hover{background:#1a4fc4;border-color:#1a4fc4}
 
   section{scroll-margin-top:72px}
-  .jump{position:sticky;top:0;z-index:5;margin:22px calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:8px max(16px,env(safe-area-inset-left));background:rgba(24,19,24,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .jump{position:sticky;top:0;z-index:5;margin:22px calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:8px max(16px,env(safe-area-inset-left));background:rgba(13,13,18,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .jump::-webkit-scrollbar{display:none}
-  .jump a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:#cdbcd6;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;transition:.2s}
-  .jump a:hover{border-color:var(--roxo4);color:var(--branco)}
-  .jump a[aria-current="true"]{border-color:var(--magenta);background:var(--card2);color:var(--branco)}
-  .jump a.cta-link{border-color:var(--magenta);color:var(--branco)}
+  .jump a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:#c5c8d4;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;transition:.2s}
+  .jump a:hover{border-color:var(--cinza4);color:var(--branco)}
+  .jump a[aria-current="true"]{border-color:var(--azul);background:var(--card2);color:var(--branco)}
+  .jump a.cta-link{border-color:var(--azul);color:var(--branco)}
   footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted2)}
   footer b{color:var(--branco)}
+
+  /* navegação entre as peças */
+  .backlnk{display:inline-block;margin-bottom:16px;color:var(--azul2);font-size:14px;text-decoration:none;font-weight:500}
+  .backlnk:hover{text-decoration:underline}
+  .sitenav{max-width:1080px;margin:34px auto 0;padding:16px max(16px,env(safe-area-inset-left)) 40px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#8b8fa1}
+  .sitenav a{color:#6aa0ff;text-decoration:none;padding:8px 0}
+  .sitenav a:hover{text-decoration:underline}
+  .sitenav b{color:#fff;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <a class="backlnk" href="index.html">← Voltar ao portfólio</a>
   <div class="eyebrow">Case · Marketing de Produto</div>
   <h1>Método replicável de <span class="hl">playbook de produto com IA</span></h1>
-  <p class="lead">Uma estrutura fixa, insumos reais do produto e uma IA que marca as lacunas em vez de inventar. O resultado é um playbook de vendas padronizado, que se repete para cada produto.</p>
+  <p class="lead">Uma estrutura fixa, insumos reais do produto e uma IA que marca as lacunas em vez de inventar. O resultado é um playbook de vendas padronizado, desenhado para se repetir em cada produto.</p>
   <div class="meta">
     <span class="chip">Autoria: <b>Denise Redigolo da Silva</b></span>
     <span class="chip">Aplicado em: <b>1 produto</b></span>
     <span class="chip">Período: <b>2026</b></span>
   </div>
+
+  <p class="t" style="font-size:14px;color:#8b8fa1;margin-top:14px">Como ler os números: o método tem 4 passos e gera um playbook de 11 seções. O GTM tem um template próprio, de 7 etapas.</p>
 
   <nav class="jump" id="jump" aria-label="Ir para a seção">
     <a href="#problema">Problema</a>
@@ -148,6 +158,7 @@
 
   <footer>Autoria: <b>Denise Redigolo da Silva</b> · Marketing de Produto</footer>
 </div>
+<nav class="sitenav" aria-label="Outras peças do portfólio"><b>Portfólio:</b> <a href="index.html">Capa</a> <a href="case.html">Case</a> <a href="metodo.html">Demonstração do método</a> <a href="template.html">Template de GTM</a> <a href="dashboard.html">Dashboard de Product Marketing</a></nav>
 <script>
 (function(){
   var links = Array.prototype.slice.call(document.querySelectorAll('#jump a'));

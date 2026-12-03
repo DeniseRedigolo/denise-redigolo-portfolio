@@ -4,625 +4,611 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Denise Redigolo da Silva">
-<meta name="description" content="Dashboard de eficiência de mídia por produto, com dados anonimizados.">
-<title>Eficiência de mídia por produto · Dashboard</title>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+<title>Dashboard de Performance de Product Marketing</title>
 <style>
+  /* Layout: cabeçalho com filtros, barra de navegação fixa por âncoras, 6 páginas empilhadas (cada uma com KPIs, gráficos e tabela) e uma seção de fórmulas. Tema preto com azul royal. */
   :root{
     color-scheme: dark;
-    --bg:#181318; --surface:#241a28; --surface2:#2e2233; --ink:#ffffff; --ink2:#b9a8c2; --grid:rgba(255,255,255,.08); --line:rgba(255,255,255,.14); --hover:#2e2233;
-    --accent:#ff4d8c; --accent-strong:#ff005e; --roxo:#4f0072;
-    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
-    --good:#0aac23; --warning:#fbb315; --critical:#dc3c3d;
-    --div-mid:#3b3340; --div-neg:#338ced; --div-pos:#eb6263;
-    --body-bg:radial-gradient(1000px 520px at 85% -10%, rgba(79,0,114,.4), transparent 60%),radial-gradient(800px 460px at -10% 110%, rgba(255,0,94,.12), transparent 55%);
-    --font:'General Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --preto:#1a1a26; --cinza3:#2f3a52; --cinza4:#4a6aa8;
+    --azul:#2160e8; --azul2:#6aa0ff;
+    --claro:#ebebeb; --branco:#ffffff;
+    --bg:#0d0d12; --card:#15151c; --card2:#1d1d27; --line:rgba(255,255,255,.12);
+    --muted:#b3b6c4; --muted2:#8b8fa1;
+    --ok:#0aac23; --warn:#e0a020; --bad:#eb6263;
+    --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   }
-  :root[data-theme="light"]{
-    color-scheme: light;
-    --bg:#f6f2f8; --surface:#ffffff; --surface2:#f1eaf4; --ink:#241a28; --ink2:#6b5a75; --grid:rgba(36,26,40,.08); --line:#ddd2e3; --hover:#f1eaf4;
-    --accent:#c8004f; --accent-strong:#ff005e;
-    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
-    --div-mid:#efefef; --div-neg:#257de0; --div-pos:#ec4647;
-    --body-bg:radial-gradient(900px 480px at 90% -10%, rgba(114,51,141,.14), transparent 60%);
-  }
-  html{scroll-behavior:smooth;background:var(--bg)}
-  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-  [id]{scroll-margin-top:68px}
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:var(--font);background-color:var(--bg);background-image:var(--body-bg);min-height:100vh;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
-  .page{max-width:1120px;margin:0 auto;padding:24px max(14px,env(safe-area-inset-right)) 56px max(14px,env(safe-area-inset-left))}
-  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px}
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--accent-strong);display:inline-block}
-  h1 .hl{color:var(--accent)}
-  h1{font-size:clamp(22px,5.5vw,30px);line-height:1.15;font-weight:650;letter-spacing:-.01em}
-  .lead{margin-top:6px;color:var(--ink2);font-size:15px;max-width:68ch}
-  .btn{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
-  .btn:hover{background:var(--hover);border-color:var(--accent-strong)}
-  .note{margin-top:14px;font-size:13px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-  .filters{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
-  .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2)}
-  select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
-  .check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:40px}
-  .check input{width:18px;height:18px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-  .chip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
-  .chip .sw{width:12px;height:12px;border-radius:3px;flex:none}
-  .chip[aria-pressed="true"]{border-color:var(--accent-strong)}
-  .chip[aria-pressed="false"]{color:var(--ink2);opacity:.6}
-  .chip[aria-pressed="false"] .sw{opacity:.4}
-  .chips .lbl{font-size:12px;color:var(--ink2);margin-right:2px}
-  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
-  @media(min-width:760px){.kpis{grid-template-columns:repeat(6,1fr)}}
-  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
-  .k-label{font-size:12px;color:var(--ink2)}
-  .k-val{white-space:nowrap;font-size:clamp(19px,4.6vw,22px);font-weight:650;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
-  .k-delta{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);margin-top:4px;min-height:16px}
-  .k-delta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-  .reading{margin-top:10px;font-size:14px;color:var(--ink2)}
-  .reading b{color:var(--ink);font-weight:600}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;min-width:0}
-  .card h2{font-size:17px;font-weight:650;line-height:1.25}
-  .card .sub{font-size:13px;color:var(--ink2);margin-top:2px;margin-bottom:10px}
-  .grid2{display:grid;grid-template-columns:1fr;gap:14px}
-  @media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
-  .grid2 .card{margin-top:14px}
-  svg{display:block;max-width:100%;overflow:visible;touch-action:pan-y}
-  .gl{stroke:var(--grid);stroke-width:1}
-  .axis{stroke:var(--line);stroke-width:1}
-  .tx{fill:var(--ink2);font-size:11.5px;font-family:var(--font)}
-  .tx-strong{fill:var(--ink);font-size:12px;font-weight:600;font-family:var(--font)}
-  .hit{fill:transparent}
-  svg:focus{outline:none}
-  svg:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:6px}
-  .mk:focus{outline:none}
-  .mk:focus-visible rect,.mk:focus-visible circle{stroke:var(--ink);stroke-width:2}
-  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  details{margin-top:10px;font-size:13px;color:var(--ink2)}
-  summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
-  table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-  th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
-  th:first-child,td:first-child{text-align:left}
-  th{font-weight:600;color:var(--ink2);font-size:12px}
-  td{color:var(--ink)}
-  tr.total td{font-weight:650;border-top:1px solid var(--line)}
-  td .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:baseline}
-  .st{display:inline-flex;align-items:center;gap:6px}
-  .legend-grad{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:10px;flex-wrap:wrap}
-  .legend-grad .bar{width:160px;height:10px;border-radius:5px}
-  .jump{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:14px calc(-1*max(14px,env(safe-area-inset-right))) 0 calc(-1*max(14px,env(safe-area-inset-left)));padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
+  html{background:var(--bg)}
+  body{font-family:var(--font);background:var(--bg);color:var(--claro);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;
+    background-image:radial-gradient(1200px 600px at 80% -10%, rgba(33,96,232,.17), transparent 60%),
+                     radial-gradient(900px 500px at -10% 110%, rgba(33,96,232,.16), transparent 55%)}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left))}
+  :focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:12px}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--azul);display:inline-block}
+  h1{font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:600;color:var(--branco);letter-spacing:-.02em;margin-bottom:12px;text-wrap:balance}
+  h1 .hl{color:var(--azul2)}
+  h2{font-size:26px;color:var(--branco);font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
+  h3{font-size:16px;color:var(--branco);font-weight:600}
+  .lead{font-size:17px;color:#c5c8d4;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13.5px;color:#c5c8d4}
+  .chip b{color:var(--branco);font-weight:600}
+  .chip.demo{border-color:var(--azul);color:var(--branco)}
+
+  /* filtros */
+  .filters{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;margin-top:24px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .fld{display:grid;gap:6px;min-width:160px;flex:1 1 170px}
+  .fld label,.fld .lb{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:600}
+  select{font-family:inherit;font-size:15px;color:var(--branco);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card2)}
+  .seg button{flex:1;font-family:inherit;font-size:15px;min-height:44px;border:0;background:transparent;color:#c5c8d4;cursor:pointer;padding:0 14px;font-weight:500}
+  .seg button[aria-pressed="true"]{background:var(--azul);color:var(--branco);font-weight:600}
+  .hint{font-size:13px;color:var(--muted2);margin-top:10px}
+
+  /* navegação */
+  .jump{position:sticky;top:0;z-index:20;margin:18px calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:8px max(16px,env(safe-area-inset-left));background:rgba(13,13,18,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .jump::-webkit-scrollbar{display:none}
-  .jump a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;text-decoration:none;white-space:nowrap}
-  .jump a:hover{border-color:var(--accent-strong)}
-  .jump a[aria-current="true"]{border-color:var(--accent-strong);background:var(--surface2);font-weight:600}
-  .totop{display:inline-flex;align-items:center;min-height:40px;color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
-  footer{margin-top:22px;font-size:12.5px;color:var(--ink2);display:grid;gap:6px;max-width:90ch}
-  footer b{color:var(--ink)}
-  #tip{position:fixed;z-index:30;pointer-events:none;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none;max-width:260px}
-  #tip .t{color:var(--ink2);font-size:12px;margin-bottom:4px}
-  #tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:2px}
-  #tip .r .n{display:flex;align-items:center;gap:6px;color:var(--ink2)}
-  #tip .r .k{width:12px;height:3px;border-radius:2px;flex:none}
-  #tip .r .v{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
-  .empty{padding:24px;text-align:center;color:var(--ink2);font-size:14px}
-  .dim{opacity:.55;transition:opacity .15s}
-  @media (prefers-reduced-motion: reduce){.dim{transition:none}}
+  .jump a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:#c5c8d4;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap}
+  .jump a:hover{border-color:var(--azul2);color:var(--branco)}
+  .jump a[aria-current="true"]{border-color:var(--azul);background:var(--card2);color:var(--branco)}
+
+  section{margin-top:44px;scroll-margin-top:76px}
+  .sec-n{font-size:12px;letter-spacing:.12em;color:var(--azul2);font-weight:600;text-transform:uppercase;margin-bottom:6px}
+  .sec-d{color:#c5c8d4;font-size:15.5px;max-width:760px;margin:4px 0 16px}
+  .sub-h{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:600;margin:26px 0 10px}
+
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:grid;gap:4px;align-content:start}
+  .tile .k{font-size:13px;color:var(--muted);line-height:1.3;min-height:34px}
+  .tile .v{font-size:26px;font-weight:600;color:var(--branco);letter-spacing:-.01em;line-height:1.1}
+  .tile .r{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .dl{font-size:12.5px;font-weight:600;white-space:nowrap}
+  .dl.good{color:#4cd464}.dl.bad{color:#ff8a8b}.dl.neu{color:var(--muted)}
+  .tile svg{display:block}
+  .tile .vs{font-size:11.5px;color:var(--muted2)}
+
+  /* cards/gráficos */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+  .cc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+  .cc-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .cc .sub{font-size:12.5px;color:var(--muted2);margin-top:2px}
+  .tv{flex:0 0 auto;font-family:inherit;font-size:13px;color:#c5c8d4;background:transparent;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+  .tv:hover,.tv[aria-pressed="true"]{border-color:var(--azul2);color:var(--branco)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#c5c8d4}
+  .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .plot{position:relative;margin-top:10px;touch-action:pan-y}
+  .plot svg{display:block;width:100%;height:auto;overflow:visible}
+  .tbl{margin-top:10px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  caption{text-align:left;font-size:12.5px;color:var(--muted2);padding-bottom:6px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);font-weight:600}
+  td{color:#dfe1ea}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 8px}
+  td.wrap2{white-space:normal;min-width:190px}
+  /* barras horizontais */
+  .hb{display:grid;gap:12px}
+  .hb .row{cursor:default}
+  .hb .t{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#c5c8d4;margin-bottom:5px}
+  .hb .t b{color:var(--branco);font-weight:600}
+  .hb .tr{height:10px;background:rgba(255,255,255,.07);border-radius:5px}
+  .hb .br{height:10px;border-radius:0 5px 5px 0;min-width:3px}
+  /* metas */
+  .goal{display:grid;gap:5px}
+  .goal .t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:#c5c8d4}
+  .goal .t b{color:var(--branco)}
+  .st{font-size:12px;font-weight:600;white-space:nowrap}
+  .st.ok{color:#4cd464}.st.wr{color:#f2b64a}.st.bd{color:#ff8a8b}
+  .goals{display:grid;gap:14px}
+  /* info/insights */
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+  .info div{background:rgba(33,96,232,.10);border-left:2px solid var(--azul);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;color:#dfe1ea}
+  .info b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul2);margin-bottom:2px}
+  ul.ins{list-style:none;display:grid;gap:10px}
+  ul.ins li{padding:12px 14px 12px 40px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14.5px;color:#d3d6e0}
+  ul.ins li::before{content:"?";position:absolute;left:12px;top:11px;width:20px;height:20px;border-radius:50%;background:var(--azul);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  /* ponte */
+  .bridge{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .bridge div{flex:1 1 110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .bridge span{display:block;font-size:12px;color:var(--muted2)}
+  .bridge b{font-size:19px;color:var(--branco);font-weight:600}
+  .bridge .op{flex:0 0 auto;align-self:center;background:none;border:0;padding:0;font-size:20px;color:var(--muted2)}
+  .bridge .tot{border-color:var(--azul)}
+  /* sinais */
+  .sg{display:inline-block;font-size:12px;font-weight:600;border-radius:12px;padding:2px 10px;border:1px solid}
+  .sg.a{color:#ff8a8b;border-color:#ff8a8b}.sg.m{color:#f2b64a;border-color:#f2b64a}.sg.s{color:var(--muted);border-color:var(--line)}
+  /* mapa de cenários */
+  .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  .map .cc.on{border-color:var(--azul);background:var(--card2)}
+  .map p{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .map p b{color:#dfe1ea;font-weight:600}
+  /* ações recomendadas */
+  .act{margin-top:26px}
+  .act h3.at{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:10px}
+  .ai{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--azul);border-radius:14px;padding:16px;margin-bottom:10px}
+  .ai .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .ai .lb{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:600;margin-bottom:4px}
+  .ai p{font-size:14.5px;color:#dfe1ea}
+  .ai .mt{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .ai .mt b{color:var(--branco);font-weight:600}
+  .tip{position:fixed;z-index:50;pointer-events:none;background:#08080b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:#e6e8ef;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none}
+  .tip b{color:#fff}
+  .tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+  footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted2)}
+  footer b{color:var(--branco)}
+  .back{display:inline-block;margin-top:14px;color:var(--azul2);font-size:14px}
+
+  /* navegação entre as peças */
+  .backlnk{display:inline-block;margin-bottom:16px;color:var(--azul2);font-size:14px;text-decoration:none;font-weight:500}
+  .backlnk:hover{text-decoration:underline}
+  .sitenav{max-width:1080px;margin:34px auto 0;padding:16px max(16px,env(safe-area-inset-left)) 40px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#8b8fa1}
+  .sitenav a{color:#6aa0ff;text-decoration:none;padding:8px 0}
+  .sitenav a:hover{text-decoration:underline}
+  .sitenav b{color:#fff;font-weight:600}
 </style>
 </head>
 <body>
-<div class="page" id="top">
-  <header>
-    <div>
-      <div class="eyebrow">Portfólio · Marketing de Produto</div>
-      <h1>Eficiência de <span class="hl">mídia</span> por produto</h1>
-      <p class="lead">Quanto custa trazer cada cliente novo, em quanto tempo o investimento se paga e quais produtos merecem mais (ou menos) mídia.</p>
-    </div>
-    <button class="btn" id="theme" type="button">Alternar tema</button>
-  </header>
+<div class="wrap">
 
-  <p class="note"><b>Dados anonimizados.</b> Produtos renomeados (A–H) e valores reescalados por fatores fixos: razões como payback, LTV:CAC e conversão de lead em cliente se mantêm; CPA e CPL estão em R$ ilustrativos.</p>
-
-  <nav class="jump" id="jump" aria-label="Ir para a seção">
-    <a href="#filtros">Filtros</a><a href="#kpis">Indicadores</a><a href="#evolucao">Evolução</a><a href="#ranking">Ranking</a><a href="#mapa">Mapa</a><a href="#calor">Calor</a><a href="#quadro">Quadro</a>
-  </nav>
-
-  <section class="filters" id="filtros" aria-label="Filtros">
-    <label class="field">Período
-      <select id="period">
-        <option value="6">Últimos 6 meses</option>
-        <option value="12" selected>Últimos 12 meses</option>
-        <option value="24">Últimos 24 meses</option>
-        <option value="0">Todo o histórico</option>
-      </select>
-    </label>
-    <label class="field">Métrica da evolução e do ranking
-      <select id="metric"></select>
-    </label>
-    <label class="check"><input type="checkbox" id="smooth"> Média móvel de 3 meses</label>
-  </section>
-  <div class="chips" id="chips" role="group" aria-label="Produtos"></div>
-
-  <section class="kpis" id="kpis" aria-label="Indicadores do período"></section>
-  <p class="reading" id="reading"></p>
-
-  <section class="card" id="evolucao" aria-labelledby="h-line">
-    <h2 id="h-line"></h2>
-    <p class="sub" id="s-line"></p>
-    <div id="line"></div>
-    <details><summary>Ver valores em tabela</summary><div class="scroll" id="line-table"></div></details>
-  </section>
-
-  <div class="grid2">
-    <section class="card" id="ranking" aria-labelledby="h-bar">
-      <h2 id="h-bar"></h2>
-      <p class="sub" id="s-bar"></p>
-      <div id="bar"></div>
-    </section>
-    <section class="card" id="mapa" aria-labelledby="h-sc">
-      <h2 id="h-sc">Mapa de eficiência: quanto se investe × quanto retorna</h2>
-      <p class="sub">Cada ponto é um produto no período. Acima da linha de 3× o investimento retorna mais de três vezes o custo em valor de vida do cliente (LTV).</p>
-      <div id="sc"></div>
-    </section>
+  <a class="backlnk" href="index.html">← Voltar ao portfólio</a>
+  <div class="eyebrow">Dashboard · Marketing de Produtos</div>
+  <h1>Dashboard de <span class="hl">Performance de Product Marketing</span></h1>
+  <p class="lead">Um framework de mensuração e tomada de decisão: liga as iniciativas de marketing de produto aos resultados do negócio, muda os KPIs conforme o cenário estratégico e transforma o diagnóstico em hipóteses para investigar.</p>
+  <div class="meta">
+    <span class="chip demo"><b>Dados fictícios</b> · demonstração</span>
+    <span class="chip">Autoria: <b>Denise Redigolo da Silva</b></span>
+    <span class="chip">Vocabulário: <b id="chipSe">SaaS</b></span>
   </div>
 
-  <section class="card" id="calor" aria-labelledby="h-hm">
-    <h2 id="h-hm">CPA mensal em relação à mediana de cada produto</h2>
-    <p class="sub">Mostra em que meses cada produto ficou mais caro ou mais barato do que o seu próprio normal.</p>
-    <div class="scroll"><div id="hm"></div></div>
-    <div class="legend-grad" id="hm-leg"></div>
-  </section>
+  <div class="filters" id="filtros">
+    <div class="fld"><label for="sc">Cenário estratégico</label>
+      <select id="sc">
+        <option value="consol">Visão consolidada</option>
+        <option value="novo">Novo produto</option>
+        <option value="func">Nova funcionalidade</option>
+        <option value="onb">Onboarding</option>
+        <option value="ong">Ongoing</option>
+      </select></div>
+    <div class="fld"><label for="pe">Período dos gráficos</label>
+      <select id="pe">
+        <option value="3">Últimos 3 meses</option>
+        <option value="6">Últimos 6 meses</option>
+        <option value="12">Últimos 12 meses</option>
+      </select></div>
+    <div class="fld"><span class="lb" id="lbSe">Modelo de negócio</span>
+      <div class="seg" role="group" aria-labelledby="lbSe">
+        <button type="button" data-se="saas" aria-pressed="true">SaaS</button>
+        <button type="button" data-se="seg" aria-pressed="false">Seguros</button>
+      </div></div>
+  </div>
+  <p class="hint">O cenário muda os KPIs da Visão executiva. O período vale para todos os gráficos de evolução. O modelo de negócio troca o vocabulário (por exemplo, novo MRR vira prêmios de novos negócios).</p>
 
-  <section class="card" id="quadro" aria-labelledby="h-tb">
-    <h2 id="h-tb">Quadro-resumo do período</h2>
-    <p class="sub">Leitura por produto, com os mesmos números dos gráficos.</p>
-    <div class="scroll" id="tb"></div>
-  </section>
+  <nav class="jump" id="top" aria-label="Páginas do dashboard"></nav>
+
+  <section id="p1"></section>
+  <section id="p2"></section>
+  <section id="p3"></section>
+  <section id="p4"></section>
+  <section id="p5"></section>
+  <section id="p6"></section>
+  <section id="p7"></section>
 
   <footer>
-    <div><b>Como ler.</b> <b>CPL</b> = investimento ÷ leads. <b>CPA</b> = investimento ÷ clientes novos. <b>Payback</b> = investimento ÷ receita recorrente mensal nova, em meses. <b>LTV</b> = receita recorrente mensal nova × vida útil assumida do cliente (meses, por produto). <b>LTV:CAC</b> = LTV ÷ investimento.</div>
-    <div><b>Leitura.</b> Eficiente: LTV:CAC a partir de 3×. Atenção: entre 1× e 3×. Alerta: abaixo de 1×.</div>
-    <div><b>Recortes.</b> Meses anteriores ao início do investimento em mídia de cada produto ficam de fora. Os deltas comparam o período com o anterior de mesma duração, só para produtos com histórico nos dois.</div>
-    <div>Autoria: <b>Denise Redigolo da Silva</b> · Marketing de Produto</div>
-    <a class="totop" href="#top">Voltar ao topo ↑</a>
+    <p><b>Autoria:</b> Denise Redigolo da Silva. Projeto autoral e conceitual, com dados fictícios criados para demonstrar o raciocínio de mensuração. Estrutura em cinco pilares (segmentação, insights do comprador, ecossistema, marketing e produto) inspirada em modelos públicos de métricas de go-to-market.</p>
+    <a class="back" href="#filtros" data-go="filtros">Voltar aos filtros ↑</a>
   </footer>
 </div>
-<div id="tip" role="tooltip"></div>
+<div class="tip" id="tip" role="status"></div>
 
+<nav class="sitenav" aria-label="Outras peças do portfólio"><b>Portfólio:</b> <a href="index.html">Capa</a> <a href="case.html">Case</a> <a href="metodo.html">Demonstração do método</a> <a href="template.html">Template de GTM</a> <a href="dashboard.html">Dashboard de Product Marketing</a></nav>
 <script>
-(()=>{
+(function(){
 'use strict';
-const DATA=[{"id":"A","name":"Produto A","ltvm":46.8,"rows":[{"m":"2021-01","inv":23629.29,"leads":558.6,"cli":109.2,"mrr":12990.3},{"m":"2021-02","inv":27157.31,"leads":709.8,"cli":118.3,"mrr":14396.4},{"m":"2021-03","inv":28556.75,"leads":956.9,"cli":131.6,"mrr":15970.2},{"m":"2021-04","inv":25489.33,"leads":838.6,"cli":136.5,"mrr":16413.1},{"m":"2021-05","inv":36337.12,"leads":1081.5,"cli":121.1,"mrr":17032.3},{"m":"2021-06","inv":41934.56,"leads":951.3,"cli":124.6,"mrr":16335.7},{"m":"2021-07","inv":43784.04,"leads":982.1,"cli":114.8,"mrr":14787.7},{"m":"2021-08","inv":44650.92,"leads":1152.9,"cli":105.0,"mrr":14568.4},{"m":"2021-09","inv":46962.32,"leads":1148.7,"cli":121.1,"mrr":16963.5},{"m":"2021-10","inv":45600.36,"leads":1108.8,"cli":91.7,"mrr":13089.2},{"m":"2021-11","inv":45404.9,"leads":1757.0,"cli":132.3,"mrr":18653.4},{"m":"2021-12","inv":42871.0,"leads":1360.1,"cli":81.9,"mrr":11506.8},{"m":"2022-01","inv":41380.55,"leads":2237.9,"cli":144.2,"mrr":21375.95},{"m":"2022-02","inv":43232.46,"leads":2333.1,"cli":107.8,"mrr":16214.13},{"m":"2022-03","inv":35610.51,"leads":3095.4,"cli":103.6,"mrr":15890.23},{"m":"2022-04","inv":24958.52,"leads":1690.5,"cli":94.5,"mrr":14376.01},{"m":"2022-05","inv":24190.9,"leads":1614.2,"cli":88.9,"mrr":13188.23},{"m":"2022-06","inv":46256.39,"leads":1812.3,"cli":74.2,"mrr":10931.02},{"m":"2022-07","inv":47641.27,"leads":2182.6,"cli":78.4,"mrr":11767.1},{"m":"2022-08","inv":51480.7,"leads":1863.4,"cli":114.1,"mrr":17038.69},{"m":"2022-09","inv":53865.2,"leads":1770.3,"cli":121.8,"mrr":17936.04},{"m":"2022-10","inv":51283.11,"leads":1315.3,"cli":98.7,"mrr":14290.46},{"m":"2022-11","inv":47041.18,"leads":1435.7,"cli":81.9,"mrr":12750.28},{"m":"2022-12","inv":36032.12,"leads":624.4,"cli":65.1,"mrr":9667.18},{"m":"2023-01","inv":46667.04,"leads":1223.6,"cli":117.6,"mrr":18567.59},{"m":"2023-02","inv":52134.49,"leads":1251.6,"cli":96.6,"mrr":15584.64},{"m":"2023-03","inv":52886.18,"leads":1308.3,"cli":93.8,"mrr":15367.16},{"m":"2023-04","inv":49058.8,"leads":1197.7,"cli":92.4,"mrr":15238.99},{"m":"2023-05","inv":50895.82,"leads":1201.2,"cli":91.0,"mrr":15192.71},{"m":"2023-06","inv":52331.0,"leads":1101.8,"cli":57.4,"mrr":9332.51}]},{"id":"B","name":"Produto B","ltvm":38.4,"rows":[{"m":"2021-01","inv":12314.4,"leads":324.1,"cli":29.4,"mrr":2605.8},{"m":"2021-02","inv":13894.51,"leads":334.6,"cli":32.9,"mrr":2399.4},{"m":"2021-03","inv":15607.16,"leads":376.6,"cli":38.5,"mrr":2846.6},{"m":"2021-04","inv":18680.57,"leads":381.5,"cli":42.0,"mrr":3827.0},{"m":"2021-05","inv":13352.34,"leads":317.8,"cli":39.9,"mrr":3452.9},{"m":"2021-06","inv":14851.22,"leads":534.8,"cli":34.3,"mrr":3117.5},{"m":"2021-07","inv":15391.48,"leads":637.0,"cli":37.8,"mrr":3040.1},{"m":"2021-08","inv":20138.62,"leads":492.1,"cli":35.0,"mrr":2717.6},{"m":"2021-09","inv":21440.98,"leads":362.6,"cli":31.5,"mrr":2829.4},{"m":"2021-10","inv":21449.63,"leads":287.7,"cli":25.9,"mrr":2317.7},{"m":"2021-11","inv":24872.34,"leads":224.7,"cli":29.4,"mrr":2777.8},{"m":"2021-12","inv":29326.0,"leads":898.1,"cli":19.6,"mrr":1698.5},{"m":"2022-01","inv":29060.36,"leads":1043.0,"cli":24.5,"mrr":2154.3},{"m":"2022-02","inv":29561.33,"leads":1101.79,"cli":25.9,"mrr":2764.9},{"m":"2022-03","inv":29423.26,"leads":660.8,"cli":21.7,"mrr":1543.7},{"m":"2022-04","inv":29404.25,"leads":848.75,"cli":35.7,"mrr":2945.5},{"m":"2022-05","inv":29334.17,"leads":559.3,"cli":23.1,"mrr":2251.06},{"m":"2022-06","inv":29627.86,"leads":658.7,"cli":17.5,"mrr":1310.61},{"m":"2022-07","inv":29827.86,"leads":763.7,"cli":18.9,"mrr":1630.04},{"m":"2022-08","inv":28334.78,"leads":434.0,"cli":22.4,"mrr":2028.0},{"m":"2022-09","inv":30601.62,"leads":527.1,"cli":23.1,"mrr":2010.77},{"m":"2022-10","inv":29653.04,"leads":456.4,"cli":23.1,"mrr":2296.08},{"m":"2022-11","inv":16635.15,"leads":233.1,"cli":18.9,"mrr":1756.12},{"m":"2022-12","inv":21286.92,"leads":439.6,"cli":18.2,"mrr":1813.41},{"m":"2023-01","inv":16773.01,"leads":438.2,"cli":21.7,"mrr":1789.83},{"m":"2023-02","inv":16772.58,"leads":506.8,"cli":17.5,"mrr":1787.53},{"m":"2023-03","inv":14845.5,"leads":452.9,"cli":16.8,"mrr":1520.61},{"m":"2023-04","inv":14913.17,"leads":427.0,"cli":10.5,"mrr":904.94},{"m":"2023-05","inv":14970.88,"leads":494.2,"cli":14.0,"mrr":1095.83},{"m":"2023-06","inv":14852.63,"leads":464.1,"cli":10.5,"mrr":1025.49}]},{"id":"C","name":"Produto C","ltvm":32.4,"rows":[{"m":"2021-01","inv":59043.15,"leads":5158.3,"cli":235.2,"mrr":7254.1},{"m":"2021-02","inv":59774.88,"leads":4057.2,"cli":217.0,"mrr":6673.6},{"m":"2021-03","inv":63101.53,"leads":4885.3,"cli":372.4,"mrr":11786.3},{"m":"2021-04","inv":54909.89,"leads":3164.0,"cli":152.6,"mrr":9081.6},{"m":"2021-05","inv":68373.75,"leads":3486.7,"cli":317.8,"mrr":9666.4},{"m":"2021-06","inv":60934.45,"leads":2656.5,"cli":261.8,"mrr":8260.3},{"m":"2021-07","inv":59258.83,"leads":2695.7,"cli":290.5,"mrr":8810.7},{"m":"2021-08","inv":59590.41,"leads":3135.3,"cli":281.4,"mrr":8703.2},{"m":"2021-09","inv":56333.58,"leads":2911.3,"cli":261.8,"mrr":8256.0},{"m":"2021-10","inv":53597.01,"leads":2439.5,"cli":251.3,"mrr":7881.9},{"m":"2021-11","inv":75051.71,"leads":2291.8,"cli":287.0,"mrr":8896.7},{"m":"2021-12","inv":57925.25,"leads":2049.6,"cli":203.7,"mrr":6475.8},{"m":"2022-01","inv":56433.66,"leads":2277.8,"cli":242.2,"mrr":8079.7},{"m":"2022-02","inv":60485.27,"leads":2112.6,"cli":245.7,"mrr":7572.3},{"m":"2022-03","inv":60866.74,"leads":2697.8,"cli":354.9,"mrr":10526.4},{"m":"2022-04","inv":60445.56,"leads":2842.7,"cli":339.5,"mrr":10449.0},{"m":"2022-05","inv":57784.85,"leads":2178.4,"cli":282.8,"mrr":8701.54},{"m":"2022-06","inv":46873.01,"leads":1923.6,"cli":256.2,"mrr":7986.51},{"m":"2022-07","inv":48346.05,"leads":1739.5,"cli":240.8,"mrr":7309.77},{"m":"2022-08","inv":61790.23,"leads":1590.4,"cli":265.3,"mrr":8289.11},{"m":"2022-09","inv":61170.08,"leads":1469.3,"cli":261.1,"mrr":8133.95},{"m":"2022-10","inv":56477.47,"leads":1045.1,"cli":322.0,"mrr":10533.57},{"m":"2022-11","inv":43825.38,"leads":1157.8,"cli":264.6,"mrr":8614.19},{"m":"2022-12","inv":52091.79,"leads":1421.0,"cli":219.1,"mrr":7338.43},{"m":"2023-01","inv":61846.47,"leads":2427.6,"cli":288.4,"mrr":9217.27},{"m":"2023-02","inv":65889.76,"leads":3075.8,"cli":258.3,"mrr":8564.62},{"m":"2023-03","inv":57875.09,"leads":3267.6,"cli":271.6,"mrr":11769.72},{"m":"2023-04","inv":56349.35,"leads":1954.4,"cli":182.0,"mrr":7947.15},{"m":"2023-05","inv":57567.04,"leads":792.4,"cli":298.2,"mrr":14982.48},{"m":"2023-06","inv":55835.3,"leads":1099.7,"cli":205.8,"mrr":11550.9}]},{"id":"D","name":"Produto D","ltvm":32.4,"rows":[{"m":"2021-01","inv":12162.12,"leads":579.6,"cli":102.2,"mrr":4463.4},{"m":"2021-02","inv":11761.75,"leads":660.8,"cli":98.7,"mrr":4962.2},{"m":"2021-03","inv":12670.69,"leads":686.7,"cli":135.1,"mrr":6364.0},{"m":"2021-04","inv":11784.11,"leads":613.2,"cli":117.6,"mrr":5357.8},{"m":"2021-05","inv":16158.94,"leads":658.0,"cli":106.4,"mrr":5039.6},{"m":"2021-06","inv":17344.51,"leads":683.2,"cli":115.5,"mrr":5572.8},{"m":"2021-07","inv":17454.9,"leads":761.6,"cli":112.7,"mrr":5422.3},{"m":"2021-08","inv":13559.45,"leads":757.4,"cli":78.4,"mrr":4334.4},{"m":"2021-09","inv":14166.74,"leads":749.7,"cli":94.5,"mrr":4347.3},{"m":"2021-10","inv":10630.74,"leads":644.0,"cli":53.2,"mrr":2455.3},{"m":"2021-11","inv":16603.38,"leads":546.0,"cli":74.9,"mrr":3302.4},{"m":"2021-12","inv":14104.0,"leads":472.5,"cli":39.9,"mrr":1599.6},{"m":"2022-01","inv":12943.01,"leads":555.1,"cli":70.7,"mrr":2836.47},{"m":"2022-02","inv":12471.35,"leads":571.9,"cli":51.1,"mrr":2094.62},{"m":"2022-03","inv":12968.87,"leads":730.8,"cli":63.7,"mrr":2922.23},{"m":"2022-04","inv":12618.67,"leads":938.7,"cli":66.5,"mrr":3449.85},{"m":"2022-05","inv":13113.26,"leads":1314.6,"cli":58.8,"mrr":2738.6},{"m":"2022-06","inv":13329.14,"leads":919.8,"cli":65.8,"mrr":3146.23},{"m":"2022-07","inv":13254.97,"leads":819.0,"cli":65.1,"mrr":2944.58},{"m":"2022-08","inv":13202.46,"leads":891.1,"cli":90.3,"mrr":4361.58},{"m":"2022-09","inv":14763.96,"leads":431.9,"cli":93.8,"mrr":4566.04},{"m":"2022-10","inv":14967.98,"leads":368.9,"cli":74.9,"mrr":3501.1},{"m":"2022-11","inv":21375.24,"leads":314.3,"cli":60.2,"mrr":3108.41},{"m":"2022-12","inv":12103.22,"leads":130.2,"cli":39.2,"mrr":1993.85},{"m":"2023-01","inv":18105.15,"leads":385.7,"cli":102.9,"mrr":5399.25},{"m":"2023-02","inv":18292.2,"leads":284.2,"cli":70.7,"mrr":3539.35},{"m":"2023-03","inv":18249.2,"leads":295.4,"cli":137.2,"mrr":4135.85},{"m":"2023-04","inv":17679.38,"leads":275.1,"cli":78.4,"mrr":4204.65},{"m":"2023-05","inv":18587.5,"leads":350.7,"cli":67.9,"mrr":3580.73},{"m":"2023-06","inv":18311.55,"leads":322.0,"cli":59.5,"mrr":3587.32}]},{"id":"E","name":"Produto E","ltvm":56.4,"rows":[{"m":"2021-01","inv":6360.71,"leads":155.4,"cli":9.8,"mrr":2042.5},{"m":"2021-02","inv":15724.6,"leads":211.4,"cli":11.2,"mrr":2111.3},{"m":"2021-03","inv":21595.83,"leads":203.7,"cli":12.6,"mrr":2459.6},{"m":"2021-04","inv":32692.21,"leads":837.2,"cli":12.6,"mrr":2322.0},{"m":"2021-05","inv":28850.35,"leads":315.0,"cli":9.1,"mrr":1952.2},{"m":"2021-06","inv":30433.97,"leads":441.7,"cli":10.5,"mrr":2033.9},{"m":"2021-07","inv":31490.96,"leads":424.2,"cli":14.0,"mrr":2915.4},{"m":"2021-08","inv":30272.57,"leads":214.2,"cli":9.8,"mrr":2119.9},{"m":"2021-09","inv":29159.59,"leads":203.7,"cli":10.5,"mrr":2291.9},{"m":"2021-10","inv":29435.14,"leads":152.6,"cli":9.1,"mrr":1758.7},{"m":"2021-11","inv":30035.19,"leads":192.5,"cli":11.9,"mrr":2476.8},{"m":"2021-12","inv":26597.65,"leads":226.1,"cli":14.0,"mrr":2924.0},{"m":"2022-01","inv":20053.3,"leads":275.37,"cli":18.2,"mrr":4162.56},{"m":"2022-02","inv":22182.5,"leads":340.94,"cli":17.5,"mrr":3589.42},{"m":"2022-03","inv":27047.17,"leads":335.3,"cli":12.6,"mrr":2984.1},{"m":"2022-04","inv":24323.94,"leads":405.3,"cli":9.8,"mrr":2139.3},{"m":"2022-05","inv":24764.65,"leads":330.4,"cli":16.1,"mrr":5360.04},{"m":"2022-06","inv":21189.54,"leads":216.3,"cli":14.0,"mrr":3398.8},{"m":"2022-07","inv":21540.48,"leads":224.7,"cli":15.4,"mrr":3358.74},{"m":"2022-08","inv":27387.66,"leads":290.5,"cli":19.6,"mrr":4514.64},{"m":"2022-09","inv":25152.2,"leads":247.8,"cli":14.7,"mrr":3564.32},{"m":"2022-10","inv":22511.22,"leads":205.1,"cli":14.7,"mrr":3400.81},{"m":"2022-11","inv":27813.27,"leads":163.8,"cli":13.3,"mrr":3506.65},{"m":"2022-12","inv":34836.12,"leads":231.7,"cli":14.7,"mrr":3645.24},{"m":"2023-01","inv":29525.09,"leads":275.8,"cli":11.9,"mrr":2886.6},{"m":"2023-02","inv":30229.0,"leads":235.9,"cli":17.5,"mrr":4432.11},{"m":"2023-03","inv":30148.77,"leads":237.3,"cli":24.5,"mrr":5628.4},{"m":"2023-04","inv":27475.32,"leads":251.3,"cli":16.1,"mrr":4334.14},{"m":"2023-05","inv":33911.52,"leads":343.7,"cli":25.2,"mrr":5266.69},{"m":"2023-06","inv":34251.65,"leads":325.5,"cli":18.2,"mrr":4913.05}]},{"id":"F","name":"Produto F","ltvm":14.4,"rows":[{"m":"2022-01","inv":6043.9,"leads":4684.4,"cli":11.2,"mrr":520.11},{"m":"2022-02","inv":6728.69,"leads":5870.9,"cli":13.3,"mrr":508.14},{"m":"2022-03","inv":6687.99,"leads":6255.9,"cli":26.6,"mrr":777.27},{"m":"2022-04","inv":6765.61,"leads":6398.29,"cli":18.2,"mrr":618.53},{"m":"2022-05","inv":6925.47,"leads":6333.91,"cli":14.0,"mrr":350.38},{"m":"2022-06","inv":10074.69,"leads":5104.71,"cli":8.4,"mrr":217.16},{"m":"2022-07","inv":6926.73,"leads":5734.43,"cli":14.0,"mrr":578.47},{"m":"2022-08","inv":6370.22,"leads":4306.37,"cli":18.2,"mrr":750.7},{"m":"2022-09","inv":6557.32,"leads":3763.08,"cli":18.2,"mrr":915.63},{"m":"2022-10","inv":6792.82,"leads":3731.01,"cli":19.6,"mrr":1010.01},{"m":"2022-11","inv":6806.45,"leads":3565.53,"cli":21.0,"mrr":1100.37},{"m":"2022-12","inv":7025.5,"leads":3209.5,"cli":9.8,"mrr":571.65},{"m":"2023-01","inv":6880.43,"leads":4155.2,"cli":18.2,"mrr":981.31},{"m":"2023-02","inv":7131.98,"leads":4679.5,"cli":32.2,"mrr":1582.16},{"m":"2023-03","inv":11215.2,"leads":6332.9,"cli":28.7,"mrr":1890.78},{"m":"2023-04","inv":11330.96,"leads":5266.8,"cli":21.0,"mrr":1506.62},{"m":"2023-05","inv":11221.03,"leads":5250.7,"cli":50.4,"mrr":2945.63},{"m":"2023-06","inv":11424.45,"leads":5611.9,"cli":25.2,"mrr":1621.94}]},{"id":"G","name":"Produto G","ltvm":28.8,"rows":[{"m":"2022-07","inv":3882.82,"leads":231.0,"cli":28.7,"mrr":2467.77},{"m":"2022-08","inv":10889.24,"leads":294.0,"cli":56.0,"mrr":4537.02},{"m":"2022-09","inv":10890.76,"leads":388.5,"cli":60.2,"mrr":5545.56},{"m":"2022-10","inv":10286.01,"leads":287.0,"cli":48.3,"mrr":4049.08},{"m":"2022-11","inv":5952.99,"leads":238.7,"cli":52.5,"mrr":3798.8},{"m":"2022-12","inv":12605.4,"leads":415.1,"cli":53.2,"mrr":4227.11},{"m":"2023-01","inv":10750.0,"leads":508.2,"cli":88.9,"mrr":7258.97},{"m":"2023-02","inv":10583.59,"leads":307.3,"cli":46.9,"mrr":3731.95},{"m":"2023-03","inv":10877.74,"leads":308.0,"cli":35.0,"mrr":2926.27},{"m":"2023-04","inv":10401.85,"leads":301.7,"cli":23.8,"mrr":1856.42},{"m":"2023-05","inv":10828.41,"leads":544.6,"cli":44.8,"mrr":4510.54},{"m":"2023-06","inv":10740.54,"leads":270.2,"cli":25.9,"mrr":2065.59}]},{"id":"H","name":"Produto H","ltvm":57.6,"rows":[{"m":"2022-11","inv":3753.9,"leads":38.5,"cli":14.7,"mrr":887.57},{"m":"2022-12","inv":4251.62,"leads":14.7,"cli":4.9,"mrr":366.33},{"m":"2023-01","inv":4300.43,"leads":44.1,"cli":5.6,"mrr":342.82},{"m":"2023-02","inv":4306.88,"leads":51.1,"cli":11.2,"mrr":671.63},{"m":"2023-03","inv":4348.68,"leads":51.1,"cli":18.2,"mrr":979.69},{"m":"2023-04","inv":4188.69,"leads":44.1,"cli":12.6,"mrr":722.77},{"m":"2023-05","inv":4298.65,"leads":57.4,"cli":27.3,"mrr":855.86},{"m":"2023-06","inv":4263.08,"leads":33.6,"cli":9.1,"mrr":532.95}]}];
-const MON=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const MONTHS=[...new Set(DATA.flatMap(p=>p.rows.map(r=>r.m)))].sort();
-const LAST=MONTHS.length-1;
-const mlabel=m=>{const a=m.split('-');return MON[+a[1]-1]+'/'+a[0].slice(2)};
-DATA.forEach((p,i)=>{p.i=i;p.by={};p.rows.forEach(r=>{p.by[r.m]=r;r.ltv=r.mrr*p.ltvm})});
-const colorOf=p=>'var(--s'+(p.i+1)+')';
-
-const nf=o=>new Intl.NumberFormat('pt-BR',o);
-const f0=nf({maximumFractionDigits:0}),f1=nf({maximumFractionDigits:1}),f2=nf({minimumFractionDigits:2,maximumFractionDigits:2});
-const fc=nf({notation:'compact',maximumFractionDigits:1});
-const money=v=>v==null?'—':v===0?'R$ 0':(Math.abs(v)>=10000?'R$ '+fc.format(v):'R$ '+(Math.abs(v)<10?f2.format(v):f0.format(v)));
-const int=v=>v==null?'—':(Math.abs(v)>=100000?fc.format(v):f0.format(v));
-const f1x=nf({minimumFractionDigits:1,maximumFractionDigits:1});
-const xf=v=>v==null?'—':f1x.format(v)+'×';
-const mo=v=>v==null?'—':f1x.format(v)+' meses';
-
-const zero=()=>({inv:0,leads:0,cli:0,mrr:0,ltv:0,n:0});
-const add=(a,r)=>{a.inv+=r.inv;a.leads+=r.leads;a.cli+=r.cli;a.mrr+=r.mrr;a.ltv+=r.ltv;a.n++;return a};
-const agg=rows=>rows.reduce(add,zero());
-const METRICS={
-  cpa:{label:'CPA, custo por cliente novo',tab:'CPA',lower:true,fmt:money,f:a=>a.cli>0?a.inv/a.cli:null},
-  cpl:{label:'CPL, custo por lead',tab:'CPL',lower:true,fmt:money,f:a=>a.leads>0?a.inv/a.leads:null},
-  payback:{label:'Payback do investimento, em meses',tab:'Payback',lower:true,fmt:mo,f:a=>a.mrr>0?a.inv/a.mrr:null},
-  ltvcac:{label:'LTV:CAC',tab:'LTV:CAC',lower:false,fmt:xf,f:a=>a.inv>0?a.ltv/a.inv:null},
-  inv:{label:'Investimento em mídia',tab:'Investimento',lower:null,add:true,fmt:money,f:a=>a.inv},
-  leads:{label:'Leads gerados',tab:'Leads',lower:null,add:true,fmt:int,f:a=>a.leads},
-  cli:{label:'Clientes novos',tab:'Clientes novos',lower:null,add:true,fmt:int,f:a=>a.cli}
+/* ====== utilidades ====== */
+var N=function(v,d){return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})};
+var F={
+  brlk:function(v){return 'R$ '+N(v,0)+' mil'},
+  brl:function(v){return 'R$ '+N(v,0)},
+  brl1:function(v){return 'R$ '+N(v,1)},
+  pct1:function(v){return N(v,1)+'%'},
+  pct0:function(v){return N(v,0)+'%'},
+  x:function(v){return N(v,1)+'x'},
+  num:function(v){return N(v,0)},
+  dias:function(v){return N(v,0)+' dias'},
+  d1:function(v){return N(v,1)}
 };
-const state={period:12,metric:'cpa',smooth:false,sel:new Set(DATA.map(p=>p.id))};
-const $=s=>document.querySelector(s);
-const selProds=()=>DATA.filter(p=>state.sel.has(p.id));
-function win(off){
-  if(state.period===0)return off?null:[0,LAST];
-  const e=LAST-off*state.period,s=e-state.period+1;
-  return s<0?null:[s,e];
-}
-const rowsIn=(p,w)=>MONTHS.slice(w[0],w[1]+1).map(m=>p.by[m]).filter(Boolean);
-const periodLabel=()=>state.period===0?'todo o histórico':'últimos '+state.period+' meses';
-function status(v){
-  if(v==null)return {k:'na',t:'—'};
-  if(v>=3)return {k:'good',t:'Eficiente'};
-  if(v>=1)return {k:'warning',t:'Atenção'};
-  return {k:'critical',t:'Alerta'};
-}
+var C=['#3d86ff','#e76624','#00a888','#d28e05','#9887ef'];
+var M=['dez/25','jan/26','fev','mar','abr','mai','jun','jul','ago','set','out','nov/26'];
+function ser(a,b,w,s,d){var o=[],i,t,e,v;w=w||0;s=s||1;d=d||0;
+  for(i=0;i<12;i++){t=i/11;e=t*(0.75+0.25*t);v=a+(b-a)*e+(i>0&&i<11?w*Math.sin(i*1.9+s):0);o.push(+v.toFixed(d))}
+  o[0]=a;o[11]=b;return o}
 
-/* ---------- DOM helpers ---------- */
-const NS='http://www.w3.org/2000/svg';
-function S(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
-function H(tag,props,kids){const e=document.createElement(tag);if(props)for(const k in props){if(k==='text')e.textContent=props[k];else if(k==='class')e.className=props[k];else e.setAttribute(k,props[k])}(kids||[]).forEach(c=>e.appendChild(typeof c==='string'?document.createTextNode(c):c));return e}
-function statusIcon(k){
-  const svg=S('svg',{width:14,height:14,viewBox:'0 0 14 14','aria-hidden':'true'});
-  if(k==='good'){S('circle',{cx:7,cy:7,r:6.2,fill:'var(--good)'},svg);S('path',{d:'M4 7.2l2.1 2.1L10 5.3',fill:'none',stroke:'#fff','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'},svg)}
-  else if(k==='warning'){S('path',{d:'M7 1.2L13 12.3H1z',fill:'var(--warning)'},svg);S('path',{d:'M7 5.2v3.2M7 9.9v.1',stroke:'#191919','stroke-width':1.6,'stroke-linecap':'round'},svg)}
-  else if(k==='critical'){S('rect',{x:1.2,y:1.2,width:11.6,height:11.6,rx:2.5,fill:'var(--critical)'},svg);S('path',{d:'M4.6 4.6l4.8 4.8M9.4 4.6l-4.8 4.8',stroke:'#fff','stroke-width':1.8,'stroke-linecap':'round'},svg)}
-  return svg;
-}
-function statusEl(v){const s=status(v);const w=H('span',{class:'st'});if(s.k!=='na')w.appendChild(statusIcon(s.k));w.appendChild(document.createTextNode(s.t));return w}
-function niceTicks(max,n){
-  if(!(max>0))return [0,1];
-  const raw=max/n,pow=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pow;
-  const step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*pow;
-  const t=[];for(let v=0;v<max+step*0.999;v+=step)t.push(+v.toFixed(10));
-  return t;
-}
-const trunc=(n,d)=>n;
+/* ====== estado ====== */
+var S={sc:'consol',pe:6,se:'saas'};
+try{var sv=JSON.parse(localStorage.getItem('pmm-dash-v1')||'null');if(sv){S.sc=sv.sc||S.sc;S.pe=+sv.pe||S.pe;S.se=sv.se||S.se}}catch(e){}
+function save(){try{localStorage.setItem('pmm-dash-v1',JSON.stringify(S))}catch(e){}}
+function sl(a){return a.slice(12-S.pe)}
+function ml(){return sl(M)}
+function T(o){return S.se==='saas'?o.a:o.b}
 
-/* ---------- touch + mouse hover ---------- */
-let clearFns=[];
-function bindHover(el,on,off){
-  const h=e=>on(e.clientX,e.clientY);
-  el.addEventListener('pointermove',h);el.addEventListener('pointerdown',h);
-  el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')off()});
-  clearFns.push(off);
-}
-document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('svg'))){tipHide();clearFns.forEach(f=>f())}});
-window.addEventListener('scroll',()=>{tipHide()},{passive:true});
+/* ====== dados fictícios (uma só fonte, coerente) ====== */
+/* canais: oportunidades no mês, taxas de funil, win rate, investimento (R$ mil), CAC (R$) */
+var CH=[
+ {a:'Inbound',b:'Digital direto',opp:237,r1:.36,r2:.33,r3:.55,win:.30,inv:30,cac:1020},
+ {a:'Outbound',b:'Televendas',opp:153,r1:.28,r2:.30,r3:.50,win:.27,inv:28,cac:1680},
+ {a:'Parceiros',b:'Corretores e parceiros',opp:132,r1:.40,r2:.38,r3:.58,win:.36,inv:14,cac:1110},
+ {a:'Eventos',b:'Eventos e feiras',opp:83,r1:.30,r2:.28,r3:.45,win:.28,inv:26,cac:2050},
+ {a:'Base de clientes',b:'Base de segurados',opp:91,r1:.45,r2:.40,r3:.60,win:.38,inv:4,cac:815}
+];
+CH.forEach(function(c){c.sql=Math.round(c.opp/c.r3);c.mql=Math.round(c.sql/c.r2);c.lead=Math.round(c.mql/c.r1);c.wins=Math.round(c.opp*c.win)});
+function sum(k){return CH.reduce(function(s,c){return s+c[k]},0)}
+var TOT={lead:sum('lead'),mql:sum('mql'),sql:sum('sql'),opp:sum('opp'),wins:sum('wins'),inv:sum('inv')};
+var WIN=+(TOT.wins/TOT.opp*100).toFixed(1);
+var CPL=TOT.inv*1000/TOT.lead, CMQL=TOT.inv*1000/TOT.mql, CSQL=TOT.inv*1000/TOT.sql;
+var CACW=CH.reduce(function(s,c){return s+c.wins*c.cac},0)/TOT.wins; /* CAC médio ponderado ≈ 1.240 */
+var PESSOAS=40, VENDEDORES=25, MARGEM=.76;
 
-/* ---------- tooltip ---------- */
-const tip=$('#tip');
-function tipShow(title,rows,x,y){
-  tip.replaceChildren();
-  if(title)tip.appendChild(H('div',{class:'t',text:title}));
-  rows.forEach(r=>{
-    const row=H('div',{class:'r'});
-    const n=H('span',{class:'n'});
-    if(r.key){const k=H('span',{class:'k'});k.style.background=r.key;n.appendChild(k)}
-    n.appendChild(document.createTextNode(r.name));
-    row.appendChild(n);row.appendChild(H('span',{class:'v',text:r.value}));
-    tip.appendChild(row);
-  });
-  tip.style.display='block';
-  const w=tip.offsetWidth,h=tip.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
-  let lx=x+14,ly=y+14;
-  if(lx+w>vw-8)lx=Math.max(8,x-w-14);
-  if(ly+h>vh-8)ly=Math.max(8,y-h-14);
-  tip.style.left=lx+'px';tip.style.top=ly+'px';
-}
-const tipHide=()=>{tip.style.display='none'};
+var mrr=[262,270,281,292,303,311,320,348,362,401,427,480];
+var cac=ser(1560,1240,40,3,0);
+var ltvcac=ser(3.1,4.2,.1,1,1);
+var churn=ser(3.6,2.8,.12,2,1);
+var K={
+ mrr:{a:'MRR',b:'Prêmio mensal recorrente',kind:'brlk',up:1,v:mrr},
+ novomrr:{a:'Novo MRR',b:'Prêmios de novos negócios',kind:'brlk',up:1,v:ser(22,41,2,2,0)},
+ expmrr:{a:'Expansão de MRR',b:'Prêmios de ampliações',kind:'brlk',up:1,v:ser(9,24,1.5,4,0)},
+ cac:{a:'CAC',b:'Custo de aquisição por apólice',kind:'brl',up:0,v:cac},
+ churn:{a:'Churn',b:'Cancelamento ou não renovação',kind:'pct1',up:0,v:churn},
+ ret:{a:'Retenção',b:'Persistência das apólices',kind:'pct1',up:1,v:churn.map(function(x){return +(100-x).toFixed(1)})},
+ ltvcac:{a:'LTV/CAC',b:'LTV/CAC',kind:'x',up:1,v:ltvcac},
+ ltv:{a:'LTV',b:'Valor do ciclo de vida do segurado',kind:'brl',up:1,v:ltvcac.map(function(x,i){return Math.round(x*cac[i])})},
+ share:{a:'Market share',b:'Participação de mercado',kind:'pct1',up:1,v:ser(7.2,8.4,.1,3,1)},
+ novos:{a:'Novas assinaturas',b:'Novas apólices',kind:'num',up:1,v:ser(120,TOT.wins,8,5,0)},
+ conv:{a:'Conversão de trial',b:'Conversão de cotação em contratação',kind:'pct1',up:1,v:ser(16,22.5,.8,1,1)},
+ pipe:{a:'Pipeline gerado',b:'Pipeline de prêmios potenciais',kind:'brlk',up:1,v:ser(80,Math.round(TOT.opp*.188),6,2,0)},
+ win:{a:'Win rate',b:'Taxa de fechamento',kind:'pct1',up:1,v:ser(24.5,WIN,1,3,1)},
+ adocao:{a:'Adoção da funcionalidade',b:'Adoção do novo recurso digital',kind:'pct0',up:1,v:[4,6,8,11,14,16,18,28,39,48,59,68]},
+ ativos:{a:'Usuários ativos (MAU)',b:'Segurados ativos no mês',kind:'num',up:1,v:ser(2100,4280,120,4,0)},
+ engaj:{a:'Engajamento (DAU/MAU)',b:'Engajamento (uso recorrente)',kind:'pct0',up:1,v:ser(51,72,2,2,0)},
+ cross:{a:'Cross-sell',b:'Contratação de produtos complementares',kind:'pct1',up:1,v:ser(4.9,8.2,.3,3,1)},
+ upsell:{a:'Upsell',b:'Ampliação de coberturas',kind:'pct1',up:1,v:ser(7.5,12.4,.4,1,1)},
+ ativ:{a:'Ativação de usuários',b:'Ativação de clientes ou parceiros',kind:'pct0',up:1,v:ser(58,74,1.5,2,0)},
+ jornada:{a:'Conclusão da jornada',b:'Conclusão da jornada de boas-vindas',kind:'pct0',up:1,v:ser(41,63,2,4,0)},
+ ttv:{a:'Time to Value',b:'Tempo até o primeiro benefício',kind:'dias',up:0,v:ser(16,9,.5,2,0)},
+ ret30:{a:'Retenção D30',b:'Persistência em 30 dias',kind:'pct0',up:1,v:ser(78,86,1,3,0)},
+ churnini:{a:'Churn inicial',b:'Cancelamento inicial',kind:'pct1',up:0,v:ser(8.4,5.1,.3,1,1)},
+ nps:{a:'NPS do onboarding',b:'NPS da contratação',kind:'num',up:1,v:ser(38,54,2,2,0)},
+ nrr:{a:'NRR (mensal)',b:'Retenção líquida de prêmios (mensal)',kind:'pct1',up:1,v:ser(99.5,102.8,.3,2,1)},
+ brand:{a:'Brand awareness',b:'Reconhecimento de marca',kind:'pct0',up:1,v:ser(27,34,.8,3,0)},
+ cpl:{a:'CPL',b:'Custo por lead',kind:'brl1',up:0,v:ser(+(CPL*1.3).toFixed(1),+CPL.toFixed(1),.2,2,1)},
+ csql:{a:'Custo por SQL',b:'Custo por oportunidade qualificada',kind:'brl',up:0,v:ser(Math.round(CSQL*1.25),Math.round(CSQL),2,1,0)},
+ touch:{a:'Pontos de contato por conversão',b:'Contatos por contratação',kind:'d1',up:0,v:ser(14.2,9.6,.4,2,1)},
+ ciclo:{a:'Ciclo de vendas',b:'Ciclo de venda',kind:'dias',up:0,v:ser(47,38,1.2,1,0)},
+ ramp:{a:'Tempo de rampeamento',b:'Tempo de rampeamento do vendedor',kind:'dias',up:0,v:ser(85,62,2,3,0)},
+ meta:{a:'Vendedores batendo a meta',b:'Vendedores batendo a meta',kind:'pct0',up:1,v:ser(44,58,1.5,1,0)}
+};
+var SC={
+ consol:{n:'Visão consolidada',obj:'Acompanhar a saúde geral do negócio.',mede:'MRR, novo MRR, CAC, churn, LTV/CAC e market share.',k:['mrr','novomrr','cac','churn','ltvcac','share'],main:'mrr',mt:'Evolução do MRR',
+   goals:[['Aquisição',100],['Conversão',108],['Receita e expansão',93],['Retenção',104]]},
+ novo:{n:'Novo produto',obj:'Entrada no mercado e geração de receita.',mede:'Novo MRR, novos clientes, CAC, conversão, pipeline e win rate.',k:['novomrr','novos','cac','conv','pipe','win'],main:'novomrr',mt:'Evolução do novo MRR',
+   goals:[['Novos clientes',96],['Pipeline',112],['Win rate',88],['Market share',101]]},
+ func:{n:'Nova funcionalidade',obj:'Adoção e ampliação da percepção de valor.',mede:'Adoção, uso recorrente, engajamento, upsell, cross-sell e expansão de receita.',k:['adocao','ativos','engaj','expmrr','cross','upsell'],main:'adocao',mt:'Evolução da adoção',
+   goals:[['Adoção',106],['Engajamento',98],['Expansão de receita',91],['Cross-sell',84]]},
+ onb:{n:'Onboarding',obj:'Acelerar a percepção de valor.',mede:'Ativação, conclusão da jornada, Time to Value, retenção D30 e churn inicial.',k:['ativ','jornada','ttv','ret30','churnini','nps'],main:'ativ',mt:'Evolução da ativação',
+   goals:[['Ativação',103],['Conclusão da jornada',95],['Time to Value',108],['Retenção D30',100]]},
+ ong:{n:'Ongoing',obj:'Retenção e crescimento sustentável.',mede:'LTV/CAC, NRR, churn, market share, brand awareness e receita.',k:['ltvcac','share','nrr','churn','mrr','ret'],main:'nrr',mt:'Evolução da retenção líquida (NRR)',
+   goals:[['LTV/CAC',105],['NRR',102],['Churn',97],['Brand awareness',89]]}
+};
+var SEG=[
+ {a:'Grandes contas',b:'Corporativo',c:C[0],sh:ser(42,46,0,1,1),win:24,ciclo:78,pess:12,opp:9,deals:33,pipe:28},
+ {a:'Médio porte',b:'Empresarial',c:C[1],sh:ser(36,34,0,1,1),win:33,ciclo:46,pess:16,opp:14,deals:76,pipe:37},
+ {a:'Pequeno porte',b:'Individual e varejo',c:C[2],sh:ser(22,20,0,1,1),win:32,ciclo:21,pess:12,opp:22,deals:109,pipe:35}
+];
+var PER=[
+ {a:'Decisor financeiro',b:'Contratante (empresa)',conv:18,touch:11,ciclo:52,obj:'Preço e retorno'},
+ {a:'Gestor operacional',b:'Corretor',conv:27,touch:8,ciclo:36,obj:'Esforço de implantação'},
+ {a:'Usuário-chave',b:'Segurado',conv:34,touch:6,ciclo:24,obj:'Facilidade de uso'}
+];
+var PERDA=[
+ {a:'Preço',b:'Preço do prêmio',v:28},{a:'Concorrente',b:'Concorrente',v:24},{a:'Sem decisão ou adiamento',b:'Sem decisão ou adiamento',v:21},
+ {a:'Falta de funcionalidade',b:'Cobertura inadequada',v:15},{a:'Orçamento ou timing',b:'Orçamento ou timing',v:12}
+];
 
-/* ---------- metric helpers ---------- */
-function monthVal(p,i,M,smooth){
-  const lo=smooth?Math.max(0,i-2):i;
-  const rows=[];
-  for(let k=lo;k<=i;k++){const r=p.by[MONTHS[k]];if(r)rows.push(r)}
-  if(!p.by[MONTHS[i]])return null;
-  const a=agg(rows);
-  let v=M.f(a);
-  if(v!=null&&M.add&&smooth)v=v/a.n;
-  return v;
-}
+/* ====== tooltip global ====== */
+var tip=document.getElementById('tip'),tipT=0;
+function tipShow(html,x,y,touch){tip.innerHTML=html;tip.style.display='block';
+  var w=tip.offsetWidth,h=tip.offsetHeight,nx=x+14,ny=y-h-12;
+  if(nx+w>window.innerWidth-8)nx=x-w-14; if(nx<8)nx=8; if(ny<8)ny=y+16;
+  tip.style.left=nx+'px';tip.style.top=ny+'px';clearTimeout(tipT);
+  if(touch)tipT=setTimeout(tipHide,2200)}
+function tipHide(){tip.style.display='none'}
+document.addEventListener('scroll',tipHide,{passive:true});
 
-/* ---------- leva a tela até o gráfico que acabou de mudar ---------- */
-function goTo(id){
-  const el=document.getElementById(id);if(!el)return;
-  const top=el.getBoundingClientRect().top;
-  if(top<60||top>window.innerHeight*0.45)el.scrollIntoView({behavior:'smooth',block:'start'});
-}
+/* ====== gráficos (SVG responsivo, desenhado na largura real) ====== */
+var REG=[];
+function nice(lo,hi){var r=(hi-lo)||1,st=Math.pow(10,Math.floor(Math.log10(r/3))),m=r/3/st;st*=m<1.5?1:m<3?2:m<7?5:10;
+  var a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(var v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(6));return t}
+function el(n,at){var e=document.createElementNS('http://www.w3.org/2000/svg',n);for(var k in at)e.setAttribute(k,at[k]);return e}
+function legend(ss){return ss.length>1?'<div class="legend">'+ss.map(function(s){return '<span><i style="background:'+s.c+'"></i>'+s.n+'</span>'}).join('')+'</div>':''}
 
-/* ---------- controls ---------- */
-function buildControls(){
-  const sel=$('#metric');
-  Object.keys(METRICS).forEach(k=>sel.appendChild(H('option',{value:k,text:METRICS[k].tab})));
-  sel.value=state.metric;
-  const chips=$('#chips');chips.replaceChildren();
-  chips.appendChild(H('span',{class:'lbl',text:'Produtos'}));
-  chips.title='Clique em um produto para ver só ele; clique em outros para somar; "Todos" restaura.';
-  DATA.forEach(p=>{
-    const b=H('button',{class:'chip',type:'button','aria-pressed':'true','data-id':p.id});
-    const sw=H('span',{class:'sw'});sw.style.background=colorOf(p);
-    b.appendChild(sw);b.appendChild(document.createTextNode(p.name));
-    b.addEventListener('click',()=>{
-      if(state.sel.size===DATA.length){state.sel=new Set([p.id])}
-      else if(state.sel.has(p.id)){state.sel.delete(p.id);if(!state.sel.size)DATA.forEach(q=>state.sel.add(q.id))}
-      else state.sel.add(p.id);
-      syncChips();renderAll();
-    });
-    chips.appendChild(b);
-  });
-  const all=H('button',{class:'chip',type:'button',id:'chipAll','aria-pressed':'true',text:'Todos'});
-  all.addEventListener('click',()=>{DATA.forEach(p=>state.sel.add(p.id));syncChips();renderAll()});
-  chips.appendChild(all);
-  $('#period').addEventListener('change',e=>{state.period=+e.target.value;renderAll()});
-  sel.addEventListener('change',e=>{state.metric=e.target.value;renderAll();goTo('evolucao')});
-  $('#smooth').addEventListener('change',e=>{state.smooth=e.target.checked;renderAll();goTo('evolucao')});
-  $('#theme').addEventListener('click',()=>{
-    const root=document.documentElement;
-    root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
-    renderAll();
-  });
-}
-function syncChips(){
-  document.querySelectorAll('.chip[data-id]').forEach(b=>b.setAttribute('aria-pressed',state.sel.has(b.dataset.id)?'true':'false'));
-  const a=document.getElementById('chipAll');
-  if(a){const full=state.sel.size===DATA.length;a.setAttribute('aria-pressed',full?'true':'false');}
-}
+function mk(cfg){
+  var id='ch'+REG.length;cfg.id=id;REG.push(cfg);
+  var h='<div class="cc" id="'+id+'"><div class="cc-h"><div><h3>'+cfg.title+'</h3>'+(cfg.sub?'<p class="sub">'+cfg.sub+'</p>':'')+'</div><button type="button" class="tv" aria-pressed="false">Ver tabela</button></div>';
+  if(cfg.type==='line')h+=legend(cfg.series);
+  h+='<div class="plot">'+(cfg.type==='h'?hbars(cfg):'')+'</div><div class="tbl" hidden>'+tableOf(cfg)+'</div></div>';
+  return h}
+function tableOf(c){
+  var t='<table><caption>'+c.title+'</caption>';
+  if(c.type==='h'){t+='<tr><th>Item</th><th class="n">Valor</th></tr>'+c.rows.map(function(r){return '<tr><td>'+r.l+'</td><td class="n">'+c.fmt(r.v)+'</td></tr>'}).join('')}
+  else if(c.type==='line'){t+='<tr><th>Mês</th>'+c.series.map(function(s){return '<th class="n">'+s.n+'</th>'}).join('')+'</tr>'+c.labels.map(function(l,i){return '<tr><td>'+l+'</td>'+c.series.map(function(s){return '<td class="n">'+c.fmt(s.v[i])+'</td>'}).join('')+'</tr>'}).join('')}
+  else{t+='<tr><th>Mês</th><th class="n">Valor</th></tr>'+c.labels.map(function(l,i){return '<tr><td>'+l+'</td><td class="n">'+c.fmt(c.v[i])+'</td></tr>'}).join('')}
+  return t+'</table>'}
+function hbars(c){
+  var mx=c.max||Math.max.apply(null,c.rows.map(function(r){return r.v}))*1.05;
+  return '<div class="hb">'+c.rows.map(function(r,i){
+    var col=r.c||c.c||C[0];
+    return '<div class="row" data-tip="'+(r.tip||(r.l+': '+c.fmt(r.v))).replace(/"/g,'&quot;')+'"><div class="t"><span>'+r.l+'</span><b>'+c.fmt(r.v)+'</b></div><div class="tr"><div class="br" style="width:'+(r.v/mx*100).toFixed(1)+'%;background:'+col+'"></div></div></div>'}).join('')+'</div>'}
 
-/* ---------- KPIs ---------- */
-function renderKpis(){
-  const box=$('#kpis');box.replaceChildren();
-  const prods=selProds();
-  const w=win(0),wp=win(1);
-  const cur=agg(prods.flatMap(p=>rowsIn(p,w)));
-  let comp=null,partial=false;
-  if(wp){
-    const cp=prods.filter(p=>rowsIn(p,wp).length&&rowsIn(p,w).length);
-    if(cp.length){comp={c:agg(cp.flatMap(p=>rowsIn(p,w))),p:agg(cp.flatMap(p=>rowsIn(p,wp)))};partial=cp.length!==prods.length}
-  }
-  const list=['inv','leads','cli','cpa','payback','ltvcac'];
-  const labels={inv:'Investimento',leads:'Leads',cli:'Clientes novos',cpa:'CPA',payback:'Payback',ltvcac:'LTV:CAC'};
-  list.forEach(k=>{
-    const M=METRICS[k];
-    const el=H('div',{class:'kpi'});
-    el.appendChild(H('div',{class:'k-label',text:labels[k]}));
-    el.appendChild(H('div',{class:'k-val',text:M.fmt(M.f(cur))}));
-    const d=H('div',{class:'k-delta'});
-    if(comp){
-      const a=M.f(comp.c),b=M.f(comp.p);
-      if(a!=null&&b!=null&&b!==0){
-        const pct=(a-b)/b;
-        const up=pct>=0;
-        let col='var(--ink2)';
-        if(M.lower===true)col=up?'var(--critical)':'var(--good)';
-        else if(M.lower===false)col=up?'var(--good)':'var(--critical)';
-        else if(k==='leads'||k==='cli')col=up?'var(--good)':'var(--critical)';
-        if(Math.abs(pct)<0.005)col='var(--ink2)';
-        const svg=S('svg',{width:12,height:12,viewBox:'0 0 12 12','aria-hidden':'true'});
-        S('path',{d:up?'M6 2l4.5 7h-9z':'M6 10l4.5-7h-9z',fill:col},svg);
-        d.appendChild(svg);
-        d.appendChild(H('b',{text:(up?'+':'−')+f0.format(Math.abs(pct)*100)+'%'}));
-        d.appendChild(document.createTextNode('vs. anterior'));
-      }
-    }
-    el.appendChild(d);
-    box.appendChild(el);
-  });
-  const r=$('#reading');r.replaceChildren();
-  const per=prods.map(p=>{const rs=rowsIn(p,w);return rs.length?{p,a:agg(rs)}:null}).filter(Boolean);
-  if(per.length>=2){
-    const by=(f,asc)=>per.filter(x=>f(x.a)!=null).sort((x,y)=>asc?f(x.a)-f(y.a):f(y.a)-f(x.a))[0];
-    const lo=by(METRICS.cpa.f,true),hi=by(METRICS.cpa.f,false),best=by(METRICS.ltvcac.f,false),pb=by(METRICS.payback.f,false);
-    const parts=[];
-    if(lo)parts.push(['Menor CPA: ',lo.p.name+' ('+money(METRICS.cpa.f(lo.a))+')']);
-    if(hi)parts.push(['Maior CPA: ',hi.p.name+' ('+money(METRICS.cpa.f(hi.a))+')']);
-    if(best)parts.push(['Melhor LTV:CAC: ',best.p.name+' ('+xf(METRICS.ltvcac.f(best.a))+')']);
-    if(pb)parts.push(['Payback mais longo: ',pb.p.name+' ('+mo(METRICS.payback.f(pb.a))+')']);
-    parts.forEach((x,i)=>{r.appendChild(document.createTextNode(x[0]));r.appendChild(H('b',{text:x[1]}));if(i<parts.length-1)r.appendChild(document.createTextNode(' · '))});
-  }
-  if(partial)r.appendChild(H('div',{text:'Os deltas consideram só os produtos com histórico no período anterior.'}));
-}
+function drawChart(c){
+  if(c.type==='h')return;
+  var box=document.querySelector('#'+c.id+' .plot');var w=Math.max(box.clientWidth,260),h=c.type==='bars'?230:250;
+  var pl=48,pr=22,pt=16,pb=28,n=c.labels.length,pw=w-pl-pr,ph=h-pt-pb;
+  var vals=c.type==='line'?[].concat.apply([],c.series.map(function(s){return s.v})):c.v;
+  var lo=c.type==='bars'?0:Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  if(c.type==='line'){var pd=(hi-lo)*.12||1;lo=Math.max(0,lo-pd);hi=hi+pd}
+  var tk=nice(lo,hi);lo=tk[0];hi=tk[tk.length-1];
+  function y(v){return pt+ph-(v-lo)/(hi-lo)*ph}
+  var step=c.type==='bars'?pw/n:pw/Math.max(n-1,1);
+  function x(i){return c.type==='bars'?pl+step*(i+.5):pl+step*i}
+  var svg=el('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':c.title});
+  tk.forEach(function(t){var yy=y(t);
+    svg.appendChild(el('line',{x1:pl,x2:w-pr,y1:yy,y2:yy,stroke:'rgba(255,255,255,.08)','stroke-width':1}));
+    var tx=el('text',{x:pl-8,y:yy+4,'text-anchor':'end','font-size':11,fill:'#8b8fa1'});tx.textContent=(c.axis||c.fmt)(t);svg.appendChild(tx)});
+  var every=Math.ceil(n/Math.max(1,Math.floor(pw/54)));
+  c.labels.forEach(function(l,i){if(i%every===0||i===n-1){if(i!==n-1&&(n-1-i)<every&&every>1)return;
+    var tx=el('text',{x:x(i),y:h-8,'text-anchor':'middle','font-size':11,fill:'#8b8fa1'});tx.textContent=l;svg.appendChild(tx)}});
+  var hover=el('g',{});
+  if(c.type==='line'){
+    var placed=[];
+    c.series.forEach(function(s){
+      var d=s.v.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)}).join('');
+      svg.appendChild(el('path',{d:d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+      var li=n-1;svg.appendChild(el('circle',{cx:x(li),cy:y(s.v[li]),r:4,fill:s.c,stroke:'#15151c','stroke-width':2}));
+      if(c.series.length<=4){var ly=y(s.v[li])-10;if(placed.some(function(q){return Math.abs(q-ly)<14}))ly=y(s.v[li])+20;placed.push(ly);var tx=el('text',{x:x(li)-4,y:ly,'text-anchor':'end','font-size':12,'font-weight':600,fill:'#ebebeb'});tx.textContent=c.fmt(s.v[li]);svg.appendChild(tx)}});
+  }else{
+    var bw=Math.min(30,step*.55);
+    c.v.forEach(function(v,i){var bx=x(i)-bw/2,by=y(v),bh=y(lo)-by,r=Math.min(4,bw/2);
+      svg.appendChild(el('path',{d:'M'+bx+' '+(by+bh)+'V'+(by+r)+'Q'+bx+' '+by+' '+(bx+r)+' '+by+'H'+(bx+bw-r)+'Q'+(bx+bw)+' '+by+' '+(bx+bw)+' '+(by+r)+'V'+(by+bh)+'Z',fill:c.c||C[0]}));
+      if(i===0||i===n-1){var tx=el('text',{x:x(i),y:by-6,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#ebebeb'});tx.textContent=c.fmt(v);svg.appendChild(tx)}})}
+  var cross=el('line',{y1:pt,y2:pt+ph,stroke:'rgba(255,255,255,.35)','stroke-width':1,visibility:'hidden'});svg.appendChild(cross);
+  var dots=(c.type==='line'?c.series:[]).map(function(s){var d=el('circle',{r:5,fill:s.c,stroke:'#15151c','stroke-width':2,visibility:'hidden'});svg.appendChild(d);return d});
+  var hit=el('rect',{x:pl-8,y:pt,width:pw+16,height:ph+8,fill:'transparent'});svg.appendChild(hit);
+  function at(ev){var r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*(w/r.width);
+    var i=c.type==='bars'?Math.floor((px-pl)/step):Math.round((px-pl)/step);i=Math.max(0,Math.min(n-1,i));
+    cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
+    var html='<b>'+c.labels[i]+'</b>';
+    if(c.type==='line'){c.series.forEach(function(s,k){dots[k].setAttribute('cx',x(i));dots[k].setAttribute('cy',y(s.v[i]));dots[k].setAttribute('visibility','visible');
+      html+='<br><i style="background:'+s.c+'"></i>'+s.n+': <b>'+c.fmt(s.v[i])+'</b>'})}
+    else html+='<br>'+c.title+': <b>'+c.fmt(c.v[i])+'</b>';
+    tipShow(html,ev.clientX,ev.clientY,ev.pointerType==='touch')}
+  function off(){cross.setAttribute('visibility','hidden');dots.forEach(function(d){d.setAttribute('visibility','hidden')});tipHide()}
+  hit.addEventListener('pointermove',at);hit.addEventListener('pointerdown',at);
+  hit.addEventListener('pointerleave',function(e){if(e.pointerType!=='touch')off()});
+  box.innerHTML='';box.appendChild(svg)}
 
-/* ---------- line chart ---------- */
-let lineIdx=null;
-function renderLine(){
-  const M=METRICS[state.metric];
-  $('#h-line').textContent=M.label+', mês a mês';
-  $('#s-line').textContent=(M.lower===true?'Menor é melhor. ':M.lower===false?'Maior é melhor. ':'')+'Período: '+periodLabel()+(state.smooth?', com média móvel de 3 meses.':'.');
-  const box=$('#line');box.replaceChildren();
-  const w=Math.max(300,box.clientWidth),h=w<520?260:330;
-  const win0=win(0),idx=[];for(let i=win0[0];i<=win0[1];i++)idx.push(i);
-  const prods=selProds();
-  const series=prods.map(p=>({p,v:idx.map(i=>monthVal(p,i,M,state.smooth))})).filter(s=>s.v.some(x=>x!=null));
-  const labelsOn=series.length<=4;
-  const ml=60,mr=labelsOn?46:12,mt=10,mb=26,iw=w-ml-mr,ih=h-mt-mb;
-  let max=0;series.forEach(s=>s.v.forEach(v=>{if(v!=null&&v>max)max=v}));
-  const ticks=niceTicks(max,4),ymax=ticks[ticks.length-1]||1;
-  const n=idx.length;
-  const X=k=>ml+(n>1?k/(n-1)*iw:iw/2),Y=v=>mt+ih-(v/ymax)*ih;
-  const svg=S('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h,role:'img',tabindex:0,'aria-label':'Gráfico de linhas: '+M.label+' por mês, '+series.length+' produtos'},box);
-  ticks.forEach(t=>{
-    S('line',{x1:ml,x2:w-mr,y1:Y(t),y2:Y(t),class:t===0?'axis':'gl'},svg);
-    const tx=S('text',{x:ml-8,y:Y(t)+4,'text-anchor':'end',class:'tx'},svg);tx.textContent=M.fmt(t).replace(' meses','');
-  });
-  const every=Math.max(1,Math.ceil(n/(w<520?5:10)));
-  const picks=[];for(let k=0;k<n;k+=every)picks.push(k);
-  if(picks[picks.length-1]!==n-1&&(n-1-picks[picks.length-1])>=every*0.75)picks.push(n-1);
-  picks.forEach(k=>{const tx=S('text',{x:X(k),y:h-6,'text-anchor':k===0?'start':(k===n-1?'end':'middle'),class:'tx'},svg);tx.textContent=mlabel(MONTHS[idx[k]])});
-  series.forEach(s=>{
-    let d='',pen=false;
-    s.v.forEach((v,k)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
-    const path=S('path',{d,fill:'none','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
-    path.style.stroke=colorOf(s.p);
-  });
-  if(labelsOn){
-    const ends=series.map(s=>{let k=s.v.length-1;while(k>=0&&s.v[k]==null)k--;return k<0?null:{s,k,y:Y(s.v[k])}}).filter(Boolean).sort((a,b)=>a.y-b.y);
-    for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
-    ends.forEach(e=>{const t=S('text',{x:X(e.k)+8,y:e.y+4,class:'tx-strong'},svg);t.textContent=e.s.p.id});
-  }
-  const cross=S('line',{y1:mt,y2:mt+ih,class:'axis',style:'display:none'},svg);
-  const dots=series.map(s=>{const c=S('circle',{r:5,'stroke-width':2,style:'display:none'},svg);c.style.fill=colorOf(s.p);c.style.stroke='var(--surface)';return c});
-  function show(k,cx,cy){
-    k=Math.max(0,Math.min(n-1,k));lineIdx=k;
-    cross.setAttribute('x1',X(k));cross.setAttribute('x2',X(k));cross.style.display='';
-    const rows=[];
-    series.forEach((s,j)=>{
-      const v=s.v[k];
-      if(v==null){dots[j].style.display='none';return}
-      dots[j].setAttribute('cx',X(k));dots[j].setAttribute('cy',Y(v));dots[j].style.display='';
-      rows.push({key:colorOf(s.p),name:s.p.name,value:M.fmt(v),raw:v});
-    });
-    rows.sort((a,b)=>b.raw-a.raw);
-    const r=svg.getBoundingClientRect();
-    tipShow(mlabel(MONTHS[idx[k]]),rows,cx!=null?cx:r.left+X(k),cy!=null?cy:r.top+mt);
-  }
-  function hide(){cross.style.display='none';dots.forEach(d=>d.style.display='none');tipHide()}
-  const hit=S('rect',{x:ml,y:mt,width:iw,height:ih,class:'hit'},svg);
-  bindHover(hit,(x,y)=>{const r=svg.getBoundingClientRect();show(Math.round((x-r.left-ml)/iw*(n-1)),x,y)},hide);
-  svg.addEventListener('keydown',e=>{
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show((lineIdx==null?n-1:lineIdx)+(e.key==='ArrowRight'?1:-1))}
-    else if(e.key==='Escape')hide();
-  });
-  svg.addEventListener('focus',()=>show(lineIdx==null?n-1:lineIdx));
-  svg.addEventListener('blur',hide);
-  // table view
-  const tb=H('table'),thead=H('thead'),hr=H('tr');
-  hr.appendChild(H('th',{text:'Mês'}));series.forEach(s=>hr.appendChild(H('th',{text:s.p.name})));
-  thead.appendChild(hr);tb.appendChild(thead);
-  const tbody=H('tbody');
-  idx.forEach((mi,k)=>{const tr=H('tr');tr.appendChild(H('td',{text:mlabel(MONTHS[mi])}));series.forEach(s=>tr.appendChild(H('td',{text:M.fmt(s.v[k])})));tbody.appendChild(tr)});
-  tb.appendChild(tbody);$('#line-table').replaceChildren(tb);
-  if(!series.length)box.replaceChildren(H('div',{class:'empty',text:'Sem dados no período para os produtos selecionados.'}));
-}
+/* ====== peças de página ====== */
+function delta(k){var d=K[k],v=sl(d.v),a=v[0],b=v[v.length-1],txt,pp=(d.kind==='pct1'||d.kind==='pct0');
+  if(pp){var df=b-a;txt=(df>=0?'+':'−')+N(Math.abs(df),1)+' p.p.'}
+  else{var r=(b-a)/a*100;txt=(r>=0?'+':'−')+N(Math.abs(r),1)+'%'}
+  var cls=b===a?'neu':((b>a)===!!d.up?'good':'bad');
+  return {t:(b>a?'▲ ':b<a?'▼ ':'● ')+txt,c:cls}}
+function spark(vals,cls){var w=64,h=22,lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),r=(hi-lo)||1;
+  var p=vals.map(function(v,i){return (i/(vals.length-1)*(w-4)+2).toFixed(1)+','+(h-3-(v-lo)/r*(h-6)).toFixed(1)}).join(' ');
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+p+'" fill="none" stroke="#3d86ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+function tile(k){var d=K[k],v=sl(d.v),dl=delta(k);
+  return '<div class="tile"><div class="k">'+T(d)+'</div><div class="v">'+F[d.kind](v[v.length-1])+'</div><div class="r"><span class="dl '+dl.c+'">'+dl.t+'</span>'+spark(v)+'</div><div class="vs">vs. '+ml()[0]+'</div></div>'}
+function tiles(keys){return '<div class="tiles">'+keys.map(tile).join('')+'</div>'}
+function head(n,t,d){return '<div class="sec-n">Página '+n+'</div><h2>'+t+'</h2><p class="sec-d">'+d+'</p>'}
+function first(k){return sl(K[k].v)[0]}function last(k){var v=sl(K[k].v);return v[v.length-1]}
+function line(title,sub,keys,fmt,labelsFn){return mk({type:'line',title:title,sub:sub,labels:ml(),fmt:fmt,series:keys.map(function(k,i){return {n:T(K[k]),c:C[i],v:sl(K[k].v)}})})}
+function st(p){return p>=100?['ok','✓ Atingida']:p>=90?['wr','▲ Atenção']:['bd','▼ Abaixo']}
+function barsOf(k,sub){var d=K[k];return mk({type:'bars',title:T(d),sub:sub||'Por mês',labels:ml(),v:sl(d.v),fmt:F[d.kind],c:C[0]})}
 
-/* ---------- ranking bars ---------- */
-function renderBar(){
-  const M=METRICS[state.metric];
-  $('#h-bar').textContent='Ranking: '+M.tab;
-  $('#s-bar').textContent=(M.lower===true?'Do mais eficiente (menor) para o menos. ':M.lower===false?'Do melhor (maior) para o menor. ':'Do maior para o menor. ')+'Período: '+periodLabel()+'.';
-  const box=$('#bar');box.replaceChildren();
-  const w=Math.max(280,box.clientWidth);
-  const wn=win(0);
-  const items=selProds().map(p=>{const rs=rowsIn(p,wn);if(!rs.length)return null;const a=agg(rs);return {p,a,v:M.f(a)}}).filter(x=>x&&x.v!=null);
-  items.sort((x,y)=>M.lower===true?x.v-y.v:y.v-x.v);
-  if(!items.length){box.appendChild(H('div',{class:'empty',text:'Sem dados no período.'}));return}
-  const rh=30,bh=18,lw=84,vw=76,h=items.length*rh+4;
-  const svg=S('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Ranking de produtos por '+M.tab},box);
-  const max=Math.max(...items.map(i=>i.v))||1,bw=w-lw-vw;
-  items.forEach((it,k)=>{
-    const y=k*rh+(rh-bh)/2,len=Math.max(2,it.v/max*bw),r=Math.min(4,len/2);
-    const g=S('g',{class:'mk',tabindex:0,role:'img','aria-label':it.p.name+': '+M.fmt(it.v)},svg);
-    const lt=S('text',{x:0,y:y+bh/2+4,class:'tx-strong'},g);lt.textContent=it.p.name;
-    const bar=S('path',{d:`M${lw} ${y}H${lw+len-r}Q${lw+len} ${y} ${lw+len} ${y+r}V${y+bh-r}Q${lw+len} ${y+bh} ${lw+len-r} ${y+bh}H${lw}Z`},g);
-    bar.style.fill=colorOf(it.p);
-    const vt=S('text',{x:lw+len+8,y:y+bh/2+4,class:'tx'},g);vt.textContent=M.fmt(it.v);
-    S('rect',{x:0,y:k*rh,width:w,height:rh,class:'hit'},g);
-    const rows=[{name:M.tab,value:M.fmt(it.v)},{name:'Investimento',value:money(it.a.inv)},{name:'Clientes novos',value:int(it.a.cli)},{name:'LTV:CAC',value:xf(METRICS.ltvcac.f(it.a))}];
-    const on=(x,y2)=>{tipShow(it.p.name,rows,x,y2);bar.style.opacity='.85'},off=()=>{tipHide();bar.style.opacity=''};
-    bindHover(g,on,off);
-    g.addEventListener('focus',()=>{const r=g.getBoundingClientRect();on(r.left+lw+len,r.top)});
-    g.addEventListener('blur',off);
-  });
-}
+/* ====== Página 1 ====== */
+function p1(){
+  var s=SC[S.sc],g=s.goals,k=K[s.main];
+  var h=head(1,'Visão executiva','Cenário selecionado: <b>'+s.n+'</b>. Os KPIs abaixo são os que importam para este momento do produto.');
+  h+='<div class="info"><div><b>Objetivo</b>'+s.obj+'</div><div><b>O que medir</b>'+s.mede+'</div></div>';
+  h+=tiles(s.k);
+  h+='<div class="sub-h">Evolução e metas</div><div class="grid2">';
+  h+=mk({type:'bars',title:s.mt+(k.kind==='brlk'?' (R$ mil)':''),sub:'Mês a mês no período selecionado',labels:ml(),v:sl(k.v),fmt:F[k.kind],c:C[0]});
+  h+='<div class="cc"><h3>Atingimento de metas estratégicas</h3><p class="sub">Realizado em relação à meta (dados fictícios)</p><div class="goals" style="margin-top:14px">'+
+    g.map(function(x){var q=st(x[1]);return '<div class="goal" data-tip="'+x[0]+': '+x[1]+'% da meta"><div class="t"><span>'+x[0]+'</span><span><b>'+x[1]+'%</b> <span class="st '+q[0]+'">'+q[1]+'</span></span></div><div class="hb"><div class="tr"><div class="br" style="width:'+Math.min(x[1],120)/1.2+'%;background:'+(q[0]==='ok'?'#0aac23':q[0]==='wr'?'#d28e05':'#eb6263')+'"></div></div></div></div>'}).join('')+
+    '</div></div></div>';
+  h+='<div class="sub-h">Ponte do MRR no último mês</div><div class="bridge"><div><span>MRR anterior</span><b>R$ 427 mil</b></div><div class="op">+</div><div><span>'+T(K.novomrr)+'</span><b>R$ 41 mil</b></div><div class="op">+</div><div><span>'+T(K.expmrr)+'</span><b>R$ 24 mil</b></div><div class="op">−</div><div><span>'+T(K.churn)+' (2,8%)</span><b>R$ 12 mil</b></div><div class="op">=</div><div class="tot"><span>MRR atual</span><b>R$ 480 mil</b></div></div>';
+  h+='<div class="sub-h">Insights para tomada de decisão (hipóteses)</div><ul class="ins">'+insights(s)+'</ul>';
+  h+='<div class="sub-h">Do diagnóstico à recomendação</div><p class="sec-d" style="margin-bottom:10px">Cada linha é uma <b>hipótese de investigação</b>, não uma conclusão. A coluna de sinal mostra o que os dados desta demonstração indicam hoje.</p>'+recs();
+  return h}
+function insights(s){
+  var a=SC.consol.goals,x=[];
+  if(S.sc==='consol'){x=['Receita e expansão estão em '+a[2][1]+'% da meta e a retenção em '+a[3][1]+'%. Hipótese: a base atual ainda não está sendo aproveitada para ampliação. Vale cruzar com a página de produto.',
+    'O '+T(K.cac)+' foi de '+F.brl(first('cac'))+' para '+F.brl(last('cac'))+' no período. Hipótese: canais mais eficientes ganharam peso no mix. Confirme na página de ecossistema.',
+    'Em '+T(K.share).toLowerCase()+', a variação foi de '+N(last('share')-first('share'),1)+' p.p. no período. Hipótese: o ganho está concentrado no médio porte. Valide na página de segmentação.']}
+  else if(S.sc==='novo'){x=['O win rate está em '+N(last('win'),1)+'%, abaixo da meta. Hipótese: o produto novo ainda encontra fragilidade competitiva em grandes contas.',
+    'O pipeline gerado chegou a '+F.brlk(last('pipe'))+', acima da meta. Hipótese: o gargalo saiu da geração de demanda e foi para a qualificação.',
+    'O CAC caiu para '+F.brl(last('cac'))+'. Hipótese: o canal de parceiros está puxando a eficiência. Confirme por canal.']}
+  else if(S.sc==='func'){x=['A adoção chegou a '+last('adocao')+'%, mas o upsell está em '+N(last('upsell'),1)+'%. Hipótese: há oportunidade de monetização ainda não explorada.',
+    'O cross-sell está em '+N(last('cross'),1)+'%, abaixo da meta. Hipótese: a oferta complementar não aparece no momento certo da jornada.',
+    'O engajamento está em '+last('engaj')+'%. Hipótese: quem usa a funcionalidade recorrentemente retém mais. Compare coortes.']}
+  else if(S.sc==='onb'){x=['O Time to Value caiu de '+F.dias(first('ttv'))+' para '+F.dias(last('ttv'))+'. Hipótese: as etapas de ativação ficaram mais curtas e a percepção de valor chega mais cedo.',
+    'A conclusão da jornada está em '+last('jornada')+'%. Hipótese: ainda existe etapa que trava parte dos clientes. Mapeie onde abandonam.',
+    'O churn inicial está em '+N(last('churnini'),1)+'%, bem acima do churn geral. Hipótese: expectativa vendida diferente do que o cliente encontra.']}
+  else{x=['O LTV/CAC está em '+N(last('ltvcac'),1)+'x e o NRR mensal em '+N(last('nrr'),1)+'%. Hipótese: o crescimento da base já se sustenta, e o próximo passo é expansão.',
+    'O churn está em '+N(last('churn'),1)+'% ao mês. Hipótese: o risco está concentrado nos primeiros 30 dias. Veja a página de produto.',
+    'O brand awareness está em '+last('brand')+'%, abaixo da meta. Hipótese: investir em marca ajudaria a reduzir o CAC dos canais mais caros.']}
+  return x.map(function(t){return '<li>'+t+'</li>'}).join('')}
+function recs(){
+  var ev=CH[3],evCpl=ev.inv*1000/ev.lead,evLW=ev.wins/ev.lead*100,evCac=ev.cac;
+  var rows=[
+   ['Muitos leads e poucas vendas','Público sem aderência ao produto','Revisar ICP e segmentação',(evLW<1.5?'a':'s'),T(CH[3])+': só '+N(evLW,1)+'% dos leads viram cliente (média: '+N(TOT.wins/TOT.lead*100,1)+'%)'],
+   ['Alto volume de demonstrações e baixa conversão','Proposta de valor pouco clara','Revisar messaging e objeções',(PER[0].conv<20?'a':'s'),T(PER[0])+': conversão de '+PER[0].conv+'% contra '+PER[2].conv+'% do perfil de uso'],
+   ['Baixa adoção de nova funcionalidade','Cliente não percebe o benefício','Criar jornada de educação',(last('adocao')<50?'a':'s'),'Adoção em '+last('adocao')+'%: sem sinal de alerta'],
+   ['Churn elevado no onboarding','Demora para perceber valor','Revisar etapas de ativação',(last('churnini')/last('churn')>1.5?'m':'s'),'Churn inicial '+N(last('churnini'),1)+'% vs. '+N(last('churn'),1)+'% geral ('+N(last('churnini')/last('churn'),1)+'x)'],
+   ['CAC elevado em determinado canal','Baixa eficiência de aquisição','Reavaliar investimento',(evCac/CACW>1.5?'a':'s'),T(ev)+': CAC de '+F.brl(evCac)+' contra média de '+F.brl(CACW)+' ('+N(evCac/CACW,1)+'x)'],
+   ['Baixo win rate','Fragilidade competitiva','Realizar análise de win/loss',(SEG[0].win<25?'a':'s'),T(SEG[0])+': win rate de '+SEG[0].win+'% contra '+N(WIN,1)+'% geral'],
+   ['Alta adoção e baixo upsell','Oportunidade de monetização não explorada','Testar ofertas segmentadas',(last('adocao')>=60&&last('upsell')<15?'a':'s'),'Adoção '+last('adocao')+'% e '+T(K.upsell).toLowerCase()+' em '+N(last('upsell'),1)+'%']
+  ];
+  var lab={a:'Sinal ativo',m:'Monitorar',s:'Sem sinal'};
+  return '<div class="tw"><table><caption>Diagnóstico, hipótese e recomendação</caption><tr><th>Diagnóstico</th><th>Hipótese</th><th>Recomendação</th><th>Sinal na demo</th></tr>'+rows.map(function(r){
+    return '<tr><td class="wrap2">'+r[0]+'</td><td class="wrap2">'+r[1]+'</td><td class="wrap2">'+r[2]+'</td><td class="wrap2"><span class="sg '+r[3]+'">'+(r[3]==='a'?'▲ ':r[3]==='m'?'● ':'– ')+lab[r[3]]+'</span><br><span style="font-size:12.5px;color:var(--muted)">'+r[4]+'</span></td></tr>'}).join('')+'</table></div>'}
 
-/* ---------- scatter ---------- */
-function renderScatter(){
-  const box=$('#sc');box.replaceChildren();
-  const w=Math.max(280,box.clientWidth),h=w<520?280:320,ml=56,mr=18,mt=12,mb=40,iw=w-ml-mr,ih=h-mt-mb;
-  const wn=win(0);
-  const items=selProds().map(p=>{const rs=rowsIn(p,wn);if(!rs.length)return null;const a=agg(rs);return {p,a,x:a.inv,y:METRICS.ltvcac.f(a)}}).filter(x=>x&&x.y!=null);
-  if(!items.length){box.appendChild(H('div',{class:'empty',text:'Sem dados no período.'}));return}
-  const xt=niceTicks(Math.max(...items.map(i=>i.x)),w<520?2:4),xmax=xt[xt.length-1];
-  const yt=niceTicks(Math.max(3.3,...items.map(i=>i.y)),4),ymax=yt[yt.length-1];
-  const X=v=>ml+v/xmax*iw,Y=v=>mt+ih-v/ymax*ih;
-  const svg=S('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Dispersão: investimento no período contra LTV:CAC, por produto'},box);
-  yt.forEach(t=>{S('line',{x1:ml,x2:w-mr,y1:Y(t),y2:Y(t),class:t===0?'axis':'gl'},svg);const tx=S('text',{x:ml-8,y:Y(t)+4,'text-anchor':'end',class:'tx'},svg);tx.textContent=f0.format(t)+'×'});
-  xt.forEach(t=>{const tx=S('text',{x:X(t),y:h-18,'text-anchor':t===0?'start':(t===xmax?'end':'middle'),class:'tx'},svg);tx.textContent=money(t)});
-  const xl=S('text',{x:ml+iw/2,y:h-2,'text-anchor':'middle',class:'tx'},svg);xl.textContent='Investimento no período';
-  const ref=S('line',{x1:ml,x2:w-mr,y1:Y(3),y2:Y(3),stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
-  const rl=S('text',{x:w-mr-4,y:Y(3)-6,'text-anchor':'end',class:'tx'},svg);rl.textContent='3× (referência)';
-  items.forEach(it=>{
-    const g=S('g',{class:'mk',tabindex:0,role:'img','aria-label':it.p.name+': investimento '+money(it.x)+', LTV:CAC '+xf(it.y)},svg);
-    const c=S('circle',{cx:X(it.x),cy:Y(it.y),r:7,'stroke-width':2,style:'fill:var(--ink2);stroke:var(--surface)'},g);
-    const lt=S('text',{x:X(it.x)+11,y:Y(it.y)+4,class:'tx-strong'},g);lt.textContent=it.p.id;
-    S('circle',{cx:X(it.x),cy:Y(it.y),r:16,class:'hit'},g);
-    const rows=[{name:'Investimento',value:money(it.x)},{name:'LTV:CAC',value:xf(it.y)},{name:'Payback',value:mo(METRICS.payback.f(it.a))},{name:'CPA',value:money(METRICS.cpa.f(it.a))}];
-    const on=(x,y)=>{tipShow(it.p.name,rows,x,y);c.setAttribute('r',9)},off=()=>{tipHide();c.setAttribute('r',7)};
-    bindHover(g,on,off);
-    g.addEventListener('focus',()=>{const r=g.getBoundingClientRect();on(r.left+r.width,r.top)});g.addEventListener('blur',off);
-  });
-}
+/* ====== Página 2: segmentação ====== */
+function p2(){
+  var h=head(2,'Segmentação','Onde a receita nasce, em quais segmentos o produto é mais competitivo e quanto cada pessoa de Marketing e Vendas gera.');
+  h+=tiles(['win','ciclo']).replace('class="tiles"','class="tiles" style="margin-bottom:14px"');
+  h+='<div class="grid2">';
+  h+=mk({type:'line',title:'Receita por segmento (R$ mil)',sub:'MRR do segmento = MRR total × participação',labels:ml(),fmt:F.brlk,series:SEG.map(function(s){return {n:T(s),c:s.c,v:sl(mrr.map(function(m,i){return +(m*s.sh[i]/100).toFixed(1)}))}})});
+  h+=mk({type:'h',title:'Receita por pessoa de Marketing e Vendas',sub:'R$ mil por mês, último mês',fmt:function(v){return 'R$ '+N(v,1)+' mil'},rows:SEG.map(function(s){var r=480*s.sh[11]/100/s.pess;return {l:T(s),v:+r.toFixed(1),c:s.c,tip:T(s)+': R$ '+N(r,1)+' mil por pessoa ('+s.pess+' pessoas)'}})});
+  h+=mk({type:'h',title:'Win rate por segmento',sub:'Negócios ganhos ÷ (ganhos + perdidos)',fmt:F.pct0,max:40,rows:SEG.map(function(s){return {l:T(s),v:s.win,c:s.c,tip:T(s)+': '+s.win+'% de win rate, '+s.deals+' negócios ganhos no mês'}})});
+  h+=mk({type:'h',title:'Ciclo de vendas por segmento',sub:'Dias médios até o fechamento',fmt:F.dias,rows:SEG.map(function(s){return {l:T(s),v:s.ciclo,c:s.c,tip:T(s)+': '+s.ciclo+' dias'}})});
+  h+='</div><div class="sub-h">Resumo por segmento (último mês)</div><div class="tw"><table><caption>Indicadores de segmentação</caption><tr><th>Segmento</th><th class="n">Receita (R$ mil)</th><th class="n">% da receita</th><th class="n">Win rate</th><th class="n">Ciclo (dias)</th><th class="n">Pessoas</th><th class="n">Oport. abertas por vendedor</th></tr>'+
+   SEG.map(function(s){return '<tr><td>'+T(s)+'</td><td class="n">'+N(480*s.sh[11]/100,1)+'</td><td class="n">'+N(s.sh[11],0)+'%</td><td class="n">'+s.win+'%</td><td class="n">'+s.ciclo+'</td><td class="n">'+s.pess+'</td><td class="n">'+s.opp+'</td></tr>'}).join('')+'</table></div>';
+  return h}
 
-/* ---------- heatmap ---------- */
-function hex2rgb(h){h=h.trim();if(h[0]==='#'){if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}const m=h.match(/\d+/g);return m.slice(0,3).map(Number)}
-function divColor(t){ // t in [-1,1]; negative = below median (cheaper)
-  const cs=getComputedStyle(document.documentElement);
-  const mid=hex2rgb(cs.getPropertyValue('--div-mid')),neg=hex2rgb(cs.getPropertyValue('--div-neg')),pos=hex2rgb(cs.getPropertyValue('--div-pos'));
-  const e=t<0?neg:pos,a=Math.min(1,Math.abs(t));
-  return 'rgb('+mid.map((m,i)=>Math.round(m+(e[i]-m)*a)).join(',')+')';
-}
-function renderHeat(){
-  const box=$('#hm');box.replaceChildren();
-  const wn=win(0),idx=[];for(let i=wn[0];i<=wn[1];i++)idx.push(i);
-  const items=selProds().map(p=>{
-    const vals=p.rows.map(r=>r.cli>0?r.inv/r.cli:null).filter(v=>v!=null).sort((a,b)=>a-b);
-    const med=vals.length?(vals[Math.floor((vals.length-1)/2)]+vals[Math.ceil((vals.length-1)/2)])/2:null;
-    return {p,med};
-  }).filter(x=>x.med);
-  const lw=84,avail=Math.max(300,$('#hm').parentElement.clientWidth)-lw;
-  const cw=Math.max(16,Math.floor(avail/idx.length)),rh=26,gap=2,h=items.length*rh+24,w=lw+idx.length*cw;
-  const svg=S('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Mapa de calor do CPA mensal em relação à mediana de cada produto'},box);
-  items.forEach((it,r)=>{
-    const lt=S('text',{x:0,y:r*rh+rh/2+3,class:'tx-strong'},svg);lt.textContent=it.p.name;
-    idx.forEach((mi,c)=>{
-      const row=it.p.by[MONTHS[mi]];
-      const x=lw+c*cw,y=r*rh;
-      if(!row||!(row.cli>0)){S('rect',{x,y,width:cw-gap,height:rh-gap,rx:3,fill:'none',stroke:'var(--grid)'},svg);return}
-      const v=row.inv/row.cli,ratio=v/it.med-1,t=Math.max(-1,Math.min(1,ratio/0.5));
-      const rect=S('rect',{x,y,width:cw-gap,height:rh-gap,rx:3,tabindex:0,class:'mk','aria-label':it.p.name+', '+mlabel(MONTHS[mi])+': CPA '+money(v)+', '+(ratio>=0?'+':'−')+f0.format(Math.abs(ratio)*100)+'% vs. mediana'},svg);
-      rect.style.fill=divColor(t);
-      const rows=[{name:'CPA',value:money(v)},{name:'Mediana do produto',value:money(it.med)},{name:'Diferença',value:(ratio>=0?'+':'−')+f0.format(Math.abs(ratio)*100)+'%'}];
-      const on=(px,py)=>{tipShow(it.p.name+' · '+mlabel(MONTHS[mi]),rows,px,py);rect.style.stroke='var(--ink)';rect.style.strokeWidth='2'},off=()=>{tipHide();rect.style.stroke='';rect.style.strokeWidth=''};
-      bindHover(rect,on,off);
-      rect.addEventListener('focus',()=>{const b=rect.getBoundingClientRect();on(b.left+b.width,b.top)});rect.addEventListener('blur',off);
-    });
-  });
-  const every=Math.max(1,Math.ceil(36/cw*1.0));
-  idx.forEach((mi,c)=>{if(c%Math.max(every,Math.ceil(idx.length/(w<560?5:12)))===0){const tx=S('text',{x:lw+c*cw,y:h-6,class:'tx'},svg);tx.textContent=mlabel(MONTHS[mi])}});
-  const leg=$('#hm-leg');leg.replaceChildren();
-  const bar=H('span',{class:'bar'});
-  bar.style.background='linear-gradient(90deg,'+divColor(-1)+','+divColor(0)+','+divColor(1)+')';
-  leg.appendChild(H('span',{text:'Mais barato que o normal (−50% ou menos)'}));leg.appendChild(bar);leg.appendChild(H('span',{text:'Mais caro (+50% ou mais)'}));
-  if(!items.length)box.replaceChildren(H('div',{class:'empty',text:'Sem dados no período.'}));
-}
+/* ====== Página 3: insights do comprador ====== */
+function p3(){
+  var h=head(3,'Insights do comprador','Como a jornada converte, quanto esforço cada conversão exige e por que se perde negócio. Ajuda a decidir persona, mensagem e material.');
+  h+=tiles(['touch','ciclo','ramp','meta']).replace('class="tiles"','class="tiles" style="margin-bottom:14px"');
+  var f=[['Lead → MQL',TOT.mql/TOT.lead],['MQL → SQL',TOT.sql/TOT.mql],['SQL → Oportunidade',TOT.opp/TOT.sql],['Oportunidade → Ganho',TOT.wins/TOT.opp]];
+  h+='<div class="grid2">';
+  h+=mk({type:'h',title:'Taxa de conversão por etapa do funil',sub:'Conversões ÷ oportunidades de conversão (último mês)',fmt:F.pct1,max:100,rows:f.map(function(x,i){return {l:x[0],v:+(x[1]*100).toFixed(1),c:C[0],tip:x[0]+': '+N(x[1]*100,1)+'%'}})});
+  h+=mk({type:'h',title:'Motivos de perda',sub:'% dos negócios perdidos',fmt:F.pct0,max:35,rows:PERDA.map(function(p){return {l:T(p),v:p.v,c:C[1]}})});
+  h+=line('Pontos de contato por conversão','Menos é melhor',['touch'],F.d1);
+  h+=line('Ciclo de vendas (dias)','Soma dos ciclos ÷ negócios ganhos',['ciclo'],F.num);
+  h+='</div><div class="sub-h">Perfis de comprador</div><div class="tw"><table><caption>Conversão e esforço por perfil</caption><tr><th>Perfil</th><th class="n">Conversão</th><th class="n">Pontos de contato</th><th class="n">Ciclo (dias)</th><th>Objeção principal</th></tr>'+
+   PER.map(function(p){return '<tr><td>'+T(p)+'</td><td class="n">'+p.conv+'%</td><td class="n">'+p.touch+'</td><td class="n">'+p.ciclo+'</td><td>'+p.obj+'</td></tr>'}).join('')+'</table></div>';
+  return h}
 
-/* ---------- summary table ---------- */
-function renderTable(){
-  const wn=win(0);
-  const prods=selProds();
-  const rows=prods.map(p=>{const rs=rowsIn(p,wn);return rs.length?{p,a:agg(rs)}:null}).filter(Boolean);
-  const tb=H('table'),thead=H('thead'),hr=H('tr');
-  ['Produto','Investimento','Leads','Clientes novos','CPL','CPA','Payback','LTV:CAC','Leitura'].forEach(t=>hr.appendChild(H('th',{text:t})));
-  thead.appendChild(hr);tb.appendChild(thead);
-  const body=H('tbody');
-  const line=(name,a,sw,cls)=>{
-    const tr=H('tr',cls?{class:cls}:null);
-    const td=H('td');if(sw){const s=H('span',{class:'sw'});s.style.background=sw;td.appendChild(s)}td.appendChild(document.createTextNode(name));tr.appendChild(td);
-    [money(a.inv),int(a.leads),int(a.cli),money(METRICS.cpl.f(a)),money(METRICS.cpa.f(a)),mo(METRICS.payback.f(a)),xf(METRICS.ltvcac.f(a))].forEach(t=>tr.appendChild(H('td',{text:t})));
-    const st=H('td');st.appendChild(statusEl(METRICS.ltvcac.f(a)));tr.appendChild(st);
-    return tr;
-  };
-  rows.forEach(r=>body.appendChild(line(r.p.name,r.a,colorOf(r.p))));
-  if(rows.length>1)body.appendChild(line('Total selecionado',agg(rows.flatMap(r=>rowsIn(r.p,wn))),null,'total'));
-  tb.appendChild(body);
-  $('#tb').replaceChildren(tb);
-}
+/* ====== Página 4: ecossistema ====== */
+function p4(){
+  var h=head(4,'Ecossistema','Participação de mercado, composição do pipeline e quais canais entregam melhor cobertura com menor custo.');
+  var tx=TOT.wins/VENDEDORES;
+  h+='<div class="tiles" style="margin-bottom:14px">'+tile('share')+'<div class="tile"><div class="k">Taxa de aquisição de clientes</div><div class="v">'+N(tx,1)+'</div><div class="r"><span class="dl neu">por vendedor ao mês</span></div><div class="vs">'+TOT.wins+' clientes ÷ '+VENDEDORES+' vendedores</div></div>'+tile('cac')+'</div>';
+  h+='<div class="grid2">';
+  h+=line('Participação de mercado (%)','Receita da empresa ÷ receita do mercado-alvo',['share'],F.pct1);
+  h+=mk({type:'h',title:'Composição do pipeline por segmento',sub:'Oportunidades do segmento ÷ total do pipeline',fmt:F.pct0,max:50,rows:SEG.map(function(s){return {l:T(s),v:s.pipe,c:s.c}})});
+  h+=mk({type:'h',title:'Contribuição dos canais para o pipeline',sub:'Oportunidades do canal ÷ total ('+TOT.opp+' no mês)',fmt:F.pct0,max:45,rows:CH.map(function(c,i){return {l:T(c),v:+(c.opp/TOT.opp*100).toFixed(0),c:C[i],tip:T(c)+': '+c.opp+' oportunidades'}})});
+  h+=mk({type:'h',title:'CAC por canal',sub:'Custo de aquisição por cliente (R$). Média ponderada: '+F.brl(CACW),fmt:F.brl,rows:CH.map(function(c,i){return {l:T(c),v:c.cac,c:C[i],tip:T(c)+': '+F.brl(c.cac)+' por cliente, '+c.wins+' clientes no mês'}})});
+  h+='</div>';
+  return h}
 
-function renderAll(){
-  tipHide();clearFns=[];
-  renderKpis();renderLine();renderBar();renderScatter();renderHeat();renderTable();
-}
-buildControls();
-renderAll();
-/* scrollspy da barra de seções */
-(()=>{
-  const nav=$('#jump'),links=[...nav.querySelectorAll('a')];
-  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-  const io=new IntersectionObserver(es=>{
-    es.forEach(en=>{
-      if(!en.isIntersecting)return;
-      links.forEach(a=>a.removeAttribute('aria-current'));
-      const a=map.get(en.target.id);if(!a)return;
-      a.setAttribute('aria-current','true');
-      nav.scrollTo({left:Math.max(0,a.offsetLeft-24),behavior:'smooth'});
-    });
-  },{rootMargin:'-20% 0px -65% 0px'});
-  map.forEach((a,id)=>{const t=document.getElementById(id);if(t)io.observe(t)});
-})();
-let lastW=document.body.clientWidth,rt=null;
-window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;renderAll()}},120)});
+/* ====== Página 5: marketing ====== */
+function p5(){
+  var pay=CACW/((41000/TOT.wins)*MARGEM);
+  var h=head(5,'Performance de marketing','Eficiência de capital dos esforços de marketing: custo por etapa, volume gerado por real investido e contribuição de cada canal.');
+  h+='<div class="tiles" style="margin-bottom:14px">'+tile('cpl')+tile('csql')+tile('conv')+'<div class="tile"><div class="k">Volume por R$ 1.000 investidos</div><div class="v">'+N(TOT.lead/TOT.inv,0)+'</div><div class="r"><span class="dl neu">leads</span></div><div class="vs">'+N(TOT.lead,0)+' leads ÷ R$ '+TOT.inv+' mil</div></div><div class="tile"><div class="k">Payback do CAC</div><div class="v">'+N(pay,1)+'</div><div class="r"><span class="dl neu">meses</span></div><div class="vs">margem de '+Math.round(MARGEM*100)+'%</div></div></div>';
+  h+='<div class="grid2">';
+  h+=line('Custo por lead (CPL)','Investimento ÷ leads (R$). Menos é melhor',['cpl'],F.brl1);
+  h+=line('Custo por SQL','Investimento ÷ oportunidades qualificadas (R$)',['csql'],F.brl);
+  h+=mk({type:'h',title:'Custo por lead por canal',sub:'Investimento ÷ leads (R$)',fmt:F.brl1,rows:CH.map(function(c,i){return {l:T(c),v:+(c.inv*1000/c.lead).toFixed(1),c:C[i],tip:T(c)+': R$ '+N(c.inv*1000/c.lead,1)+' por lead'}})});
+  h+='</div><div class="sub-h">Funil e custo por canal (último mês)</div><div class="tw"><table><caption>Desempenho por canal</caption><tr><th>Canal</th><th class="n">Invest. (R$ mil)</th><th class="n">Leads</th><th class="n">MQL</th><th class="n">SQL</th><th class="n">Oport.</th><th class="n">Clientes</th><th class="n">CPL</th><th class="n">Custo/SQL</th></tr>'+
+    CH.map(function(c){return '<tr><td>'+T(c)+'</td><td class="n">'+c.inv+'</td><td class="n">'+N(c.lead)+'</td><td class="n">'+N(c.mql)+'</td><td class="n">'+N(c.sql)+'</td><td class="n">'+c.opp+'</td><td class="n">'+c.wins+'</td><td class="n">R$ '+N(c.inv*1000/c.lead,1)+'</td><td class="n">R$ '+N(c.inv*1000/c.sql,0)+'</td></tr>'}).join('')+
+    '<tr><td><b>Total</b></td><td class="n"><b>'+TOT.inv+'</b></td><td class="n"><b>'+N(TOT.lead)+'</b></td><td class="n"><b>'+N(TOT.mql)+'</b></td><td class="n"><b>'+N(TOT.sql)+'</b></td><td class="n"><b>'+TOT.opp+'</b></td><td class="n"><b>'+TOT.wins+'</b></td><td class="n"><b>R$ '+N(CPL,1)+'</b></td><td class="n"><b>R$ '+N(CSQL,0)+'</b></td></tr></table></div>';
+  return h}
 
+/* ====== Página 6: produto e ciclo de vida ====== */
+function p6(){
+  var h=head(6,'Produto e ciclo de vida','Adoção, ativação, retenção e valor do cliente ao longo do tempo. É aqui que o marketing de produto conversa com o roadmap.');
+  h+=tiles(['adocao','ativ','ret30','nrr','ltvcac','churn']).replace('class="tiles"','class="tiles" style="margin-bottom:14px"');
+  h+='<div class="grid2">';
+  h+=line('Adoção e engajamento (%)','Nova funcionalidade',['adocao','engaj'],F.pct0);
+  h+=line('Ativação e retenção D30 (%)','Onboarding',['ativ','ret30'],F.pct0);
+  h+=line('LTV e CAC (R$)','LTV acima do CAC indica aquisição saudável',['ltv','cac'],F.brl);
+  h+=mk({type:'h',title:'Churn por etapa do ciclo de vida',sub:'% ao mês, último mês',fmt:F.pct1,max:6,rows:[{l:'Primeiros 30 dias',v:5.1,c:C[1]},{l:'Do 2º ao 12º mês',v:2.9,c:C[3]},{l:'Após 12 meses',v:1.6,c:C[2]}]});
+  h+='</div><div class="sub-h">Mapa de cenários</div><div class="map">';
+  Object.keys(SC).filter(function(k){return k!=='consol'}).forEach(function(k){var s=SC[k];
+    h+='<div class="cc'+(S.sc===k?' on':'')+'"><h3>'+s.n+'</h3><p><b>Objetivo:</b> '+s.obj+'</p><p><b>Mede:</b> '+s.mede+'</p></div>'});
+  return h+'</div>'}
+
+/* ====== Página 7: fórmulas ====== */
+function p7(){
+  var r=[
+   ['Segmentação','Receita por vendedor','Receita de vendas ÷ número de vendedores','Avaliar a eficiência de capital de marketing e vendas.'],
+   ['Segmentação','Participação da receita por segmento','Receita do segmento ÷ receita total','Avaliar o desempenho em cada segmento.'],
+   ['Segmentação','Win rate','Negócios ganhos ÷ (negócios ganhos + negócios perdidos)','Entender aderência ao mercado e competitividade.'],
+   ['Segmentação','Ciclo de vendas','Soma dos dias de ciclo dos negócios ganhos ÷ número de negócios ganhos','Entender a eficiência do processo de vendas.'],
+   ['Segmentação','Eficiência de capital do pipeline','Oportunidades abertas no estágio “y” ÷ número de vendedores, no período','Medir a carga de pipeline por vendedor.'],
+   ['Insights do comprador','Taxa de conversão','Conversões ÷ oportunidades de conversão','Avaliar a qualidade das interações.'],
+   ['Insights do comprador','Pontos de contato por conversão','Total de pontos de contato ÷ total de conversões','Avaliar a eficiência das operações de marketing e vendas.'],
+   ['Insights do comprador','Tempo de rampeamento','Média de dias até o novo vendedor se tornar produtivo','Medir a escala do onboarding de vendedores.'],
+   ['Insights do comprador','Vendedores batendo a meta','Vendedores que atingiram a meta ÷ total de vendedores','Avaliar a efetividade de materiais de vendas e marketing.'],
+   ['Ecossistema','Market share no segmento','Receita da empresa ÷ receita total do mercado-alvo','Avaliar crescimento e penetração de mercado.'],
+   ['Ecossistema','Contribuição do canal para o pipeline','Oportunidades originadas pelo canal ÷ total de oportunidades','Entender quais canais dão melhor cobertura de mercado.'],
+   ['Ecossistema','Taxa de aquisição de clientes','Clientes adquiridos ÷ número de vendedores','Avaliar a velocidade de penetração.'],
+   ['Marketing e vendas','CAC','Custo total de aquisição (Marketing + Vendas) ÷ novos clientes adquiridos','Avaliar a eficiência de capital da aquisição.'],
+   ['Marketing','CPL, custo por MQL e custo por SQL','Investimento em geração de demanda ÷ leads (ou MQL, ou SQL) gerados','Avaliar a eficiência dos esforços de marketing. Não é o mesmo que CAC.'],
+   ['Marketing','Volume por R$ investido','Leads gerados ÷ (investimento ÷ 1.000)','Avaliar a velocidade de entrada no mercado.'],
+   ['Marketing','Contribuição de pipeline por canal','Oportunidades originadas pelo canal ÷ total de oportunidades do pipeline','Entender quais canais funcionam melhor.'],
+   ['Produto','Churn','Clientes (ou receita) perdidos no período ÷ base no início do período','Medir a perda de base.'],
+   ['Produto','Retenção','1 − churn','Medir a permanência da base.'],
+   ['Produto','NRR','(MRR inicial + expansão − contração − churn) ÷ MRR inicial','Medir crescimento dentro da base existente.'],
+   ['Produto','LTV/CAC e payback','LTV ÷ CAC. Payback = CAC ÷ (ticket médio × margem)','Avaliar a saúde econômica da aquisição.']
+  ];
+  return head(7,'Fórmulas e dicionário de métricas','As definições usadas neste dashboard. Cada indicador tem fórmula e propósito, para que o número seja interpretado do mesmo jeito por quem o lê.')+
+   '<div class="tw"><table><caption>Dicionário de métricas</caption><tr><th>Pilar</th><th>Indicador</th><th>Fórmula</th><th>Propósito</th></tr>'+r.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td class="wrap2">'+x[2]+'</td><td class="wrap2">'+x[3]+'</td></tr>'}).join('')+'</table></div>'}
+
+
+/* ====== blocos "O que fazer com esta visão" ====== */
+function act(items){
+  return '<div class="act"><h3 class="at">O que fazer com esta visão</h3>'+items.map(function(i){
+    return '<div class="ai"><div class="cols"><div><span class="lb">O que olhar</span><p>'+i.look+'</p></div><div><span class="lb">Hipótese</span><p>'+i.hyp+'</p></div><div><span class="lb">Próxima ação</span><p>'+i.todo+'</p></div></div><p class="mt"><b>Com quem:</b> '+i.who+' · <b>O que deve mexer:</b> '+i.move+'</p></div>'}).join('')+'</div>'}
+var ACT={
+ p2:function(){var g=SEG[0];return act([{look:T(g)+' com win rate de '+g.win+'% (geral: '+N(WIN,1)+'%) e ciclo de '+g.ciclo+' dias, o maior entre os segmentos.',hyp:'A proposta de valor e as provas de resultado não respondem às objeções de uma compra mais complexa.',todo:'Rodar análise de win/loss nos últimos negócios do segmento e reescrever mensagem e materiais para o comitê de decisão.',who:'Marketing de produto, Vendas e Customer Success.',move:'win rate de '+g.win+'% para cerca de 28% e ciclo menor que '+g.ciclo+' dias.'}])},
+ p3:function(){var a=PER[0],b=PER[2];return act([{look:T(a)+' converte '+a.conv+'%, contra '+b.conv+'% do perfil '+T(b).toLowerCase()+'. A objeção mais citada é "'+a.obj.toLowerCase()+'".',hyp:'A mensagem fala de funcionalidade e não do retorno que quem decide o orçamento procura.',todo:'Entrevistar compradores perdidos desse perfil e criar um kit de retorno financeiro (cálculo de ROI e casos de uso) para Vendas.',who:'Marketing de produto, Vendas e Pesquisa.',move:'conversão do perfil de '+a.conv+'% para cerca de 24% e menos pontos de contato por conversão.'}])},
+ p4:function(){var e=CH[3],pa=CH[2];return act([{look:T(e)+' com CAC de '+F.brl(e.cac)+', '+N(e.cac/CACW,1)+'x a média ('+F.brl(CACW)+'), e só '+N(e.opp/TOT.opp*100,0)+'% do pipeline. '+T(pa)+' entrega '+N(pa.opp/TOT.opp*100,0)+'% com CAC de '+F.brl(pa.cac)+'.',hyp:'O canal gera visibilidade, mas pouca intenção de compra para o custo que tem.',todo:'Realocar parte da verba de '+T(e).toLowerCase()+' para '+T(pa).toLowerCase()+' e manter os eventos só com contas-alvo, medindo pipeline gerado.',who:'Marketing de produto, Marketing de canais e Parcerias.',move:'CAC médio abaixo de '+F.brl(CACW)+' e contribuição de '+T(pa).toLowerCase()+' acima de '+N(pa.opp/TOT.opp*100,0)+'% do pipeline.'}])},
+ p5:function(){var e=CH[3];return act([{look:T(e)+' tem CPL de R$ '+N(e.inv*1000/e.lead,1)+', o mais alto, e só '+N(e.wins/e.lead*100,1)+'% dos leads viram cliente (média: '+N(TOT.wins/TOT.lead*100,1)+'%).',hyp:'Os leads chegam frios e sem qualificação, então o custo por lead esconde o custo real de gerar cliente.',todo:'Criar nutrição pós-evento, qualificar antes de passar para Vendas e passar a avaliar o canal por custo por SQL, não por volume de leads.',who:'Marketing de produto e Geração de demanda.',move:'taxa de lead para SQL do canal acima da média e custo por SQL abaixo de R$ '+N(e.inv*1000/e.sql,0)+'.'}])},
+ p6:function(){return act([{look:'Adoção em '+last('adocao')+'%, mas '+T(K.upsell).toLowerCase()+' em '+N(last('upsell'),1)+'%.',hyp:'Quem adotou a funcionalidade ainda não recebe uma oferta de ampliação no momento certo.',todo:'Testar ofertas segmentadas para quem usa a funcionalidade com frequência e comparar com um grupo sem oferta.',who:'Marketing de produto, Produto e Customer Success.',move:T(K.upsell).toLowerCase()+' de '+N(last('upsell'),1)+'% para cerca de 15% sem queda na retenção.'},
+   {look:'Churn inicial de '+N(last('churnini'),1)+'%, '+N(last('churnini')/last('churn'),1)+'x o churn geral ('+N(last('churn'),1)+'%). Ativação em '+last('ativ')+'%.',hyp:'A expectativa criada na venda difere do que o cliente encontra nos primeiros 30 dias.',todo:'Mapear em que etapa os clientes abandonam e revisar a promessa de venda e a jornada de boas-vindas.',who:'Marketing de produto, Customer Success e Vendas.',move:'Time to Value abaixo de '+F.dias(last('ttv'))+' e churn inicial abaixo de 4%.'}])}
+};
+/* ====== render ====== */
+var NAV=[['filtros','Filtros'],['p1','Visão executiva'],['p2','Segmentação'],['p3','Insights do comprador'],['p4','Ecossistema'],['p5','Marketing'],['p6','Produto e ciclo de vida'],['p7','Fórmulas']];
+function nav(){document.getElementById('top').innerHTML=NAV.map(function(n){return '<a href="#'+n[0]+'" data-go="'+n[0]+'">'+n[1]+'</a>'}).join('')}
+function render(){
+  REG=[];
+  document.getElementById('sc').value=S.sc;document.getElementById('pe').value=String(S.pe);
+  document.getElementById('chipSe').textContent=S.se==='saas'?'SaaS':'Seguros';
+  document.querySelectorAll('[data-se]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-se')===S.se))});
+  var fn={p1:p1,p2:function(){return p2()+ACT.p2()},p3:function(){return p3()+ACT.p3()},p4:function(){return p4()+ACT.p4()},p5:function(){return p5()+ACT.p5()},p6:function(){return p6()+ACT.p6()},p7:p7};
+  Object.keys(fn).forEach(function(id){document.getElementById(id).innerHTML=fn[id]()});
+  REG.forEach(drawChart);setActive()}
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){REG.forEach(drawChart)},120)});
+
+/* ====== navegação por âncoras ====== */
+function scrollToEl(id){var e=document.getElementById(id);if(!e)return;var h=document.getElementById('top').offsetHeight;
+  var y=e.getBoundingClientRect().top+window.pageYOffset-(id==='filtros'?0:h+8);window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-go]');if(a){e.preventDefault();scrollToEl(a.getAttribute('data-go'));return}
+  var b=e.target.closest('.tv');if(b){var c=b.closest('.cc'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=on?'Ver gráfico':'Ver tabela';
+    c.querySelector('.plot').hidden=on;c.querySelector('.tbl').hidden=!on;var lg=c.querySelector('.legend');if(lg)lg.hidden=on;return}
+  var s=e.target.closest('[data-se]');if(s){S.se=s.getAttribute('data-se');save();render()}
+});
+document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-tip]');if(t&&e.pointerType!=='touch')tipShow(t.getAttribute('data-tip'),e.clientX,e.clientY)});
+document.addEventListener('pointermove',function(e){var t=e.target.closest('[data-tip]');if(t&&e.pointerType!=='touch'&&tip.style.display==='block'&&!e.target.closest('svg'))tipShow(t.getAttribute('data-tip'),e.clientX,e.clientY)});
+document.addEventListener('pointerout',function(e){if(e.target.closest&&e.target.closest('[data-tip]')&&e.pointerType!=='touch')tipHide()});
+document.addEventListener('pointerdown',function(e){var t=e.target.closest('[data-tip]');if(t&&e.pointerType==='touch')tipShow(t.getAttribute('data-tip'),e.clientX,e.clientY,true)});
+var tk=0;function setActive(){var h=document.getElementById('top').offsetHeight+24,cur='filtros';
+  NAV.forEach(function(n){var e=document.getElementById(n[0]);if(e&&e.getBoundingClientRect().top<=h)cur=n[0]});
+  document.querySelectorAll('#top a').forEach(function(a){var on=a.getAttribute('data-go')===cur;if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+    if(on&&a.dataset.last!=='1'){var bar=document.getElementById('top');bar.scrollLeft=a.offsetLeft-bar.clientWidth/2+a.offsetWidth/2}
+    a.dataset.last=on?'1':'0'})}
+window.addEventListener('scroll',function(){if(!tk){tk=requestAnimationFrame(function(){tk=0;setActive()})}},{passive:true});
+
+document.getElementById('sc').addEventListener('change',function(e){S.sc=e.target.value;save();render()});
+document.getElementById('pe').addEventListener('change',function(e){S.pe=+e.target.value;save();render()});
+nav();render();
+window.__PMM={TOT:TOT,WIN:WIN,CACW:CACW,CPL:CPL,S:S};
 })();
 </script>
 </body>

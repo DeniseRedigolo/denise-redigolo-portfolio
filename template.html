@@ -5,61 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Denise Redigolo da Silva">
 <title>Template de GTM em 7 etapas</title>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
 <style>
   /* Layout: ferramenta em tema escuro. Faixa de template e campos do projeto no topo, menu de 7 etapas, painel de uma etapa por vez, depois linha do tempo e resumo. */
   :root{
     color-scheme: dark;
-    --roxo:#4f0072; --roxo2:#611a7f; --roxo3:#72338d; --roxo4:#844d9c;
-    --magenta:#ff005e; --magenta2:#ff4d8c;
+    --preto:#1a1a26; --preto2:#22222f; --cinza3:#2f3a52; --cinza4:#4a6aa8;
+    --azul:#2160e8; --azul2:#6aa0ff;
     --claro:#ebebeb; --branco:#ffffff;
-    --bg:#181318; --card:#241a28; --card2:#2e2233; --line:rgba(255,255,255,.12);
-    --muted:#b9a8c2; --muted2:#9a8aa3; --ok:#4fd69c;
-    --font:'General Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --bg:#0d0d12; --card:#15151c; --card2:#1d1d27; --line:rgba(255,255,255,.12);
+    --muted:#b3b6c4; --muted2:#8b8fa1; --ok:#4fd69c;
+    --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{background:var(--bg)}
   body{
     font-family:var(--font); background:var(--bg); color:var(--claro); line-height:1.6;
     -webkit-font-smoothing:antialiased; min-height:100vh;
-    background-image:radial-gradient(1200px 600px at 80% -10%, rgba(79,0,114,.35), transparent 60%),
-                     radial-gradient(900px 500px at -10% 110%, rgba(255,0,94,.12), transparent 55%);
+    background-image:radial-gradient(1200px 600px at 80% -10%, rgba(33,96,232,.16), transparent 60%),
+                     radial-gradient(900px 500px at -10% 110%, rgba(33,96,232,.12), transparent 55%);
   }
   .wrap{max-width:1080px;margin:0 auto;padding:36px max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left))}
-  :focus-visible{outline:3px solid var(--magenta2);outline-offset:2px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta2);font-weight:600;margin-bottom:14px}
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--magenta);display:inline-block}
+  :focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:14px}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--azul);display:inline-block}
   h1{font-size:clamp(30px,5vw,48px);line-height:1.08;font-weight:600;color:var(--branco);letter-spacing:-.02em;margin-bottom:12px;text-wrap:balance}
-  h1 .hl{color:var(--magenta2)}
-  .lead{font-size:17px;color:#cdbcd6;max-width:700px}
+  h1 .hl{color:var(--azul2)}
+  .lead{font-size:17px;color:#c5c8d4;max-width:700px}
 
   /* faixa de template */
-  .banner{margin:26px 0 0;border:1px solid var(--magenta);background:rgba(255,0,94,.08);border-radius:16px;padding:20px 22px;display:grid;gap:16px}
+  .banner{margin:26px 0 0;border:1px solid var(--azul);background:rgba(33,96,232,.08);border-radius:16px;padding:20px 22px;display:grid;gap:16px}
   .banner h2{font-size:18px;color:var(--branco);font-weight:600}
-  .banner .tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--branco);background:var(--magenta);border-radius:20px;padding:2px 10px;margin-right:8px;vertical-align:middle}
-  .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:14px;color:#f3c6d6}
+  .banner .tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--branco);background:var(--azul);border-radius:20px;padding:2px 10px;margin-right:8px;vertical-align:middle}
+  .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:14px;color:#cfe0ff}
   .how div{display:flex;gap:10px;align-items:flex-start}
-  .how b{color:var(--branco);font-family:var(--font);font-size:12px;background:var(--roxo);border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+  .how b{color:var(--branco);font-family:var(--font);font-size:12px;background:var(--preto);border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
   .projfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
   label.lb{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:5px}
   input[type=text],input[type=date],textarea{
     width:100%;font:inherit;font-size:15px;color:var(--branco);background:var(--bg);
-    border:1px solid var(--roxo3);border-radius:10px;padding:10px 12px;
+    border:1px solid var(--cinza3);border-radius:10px;padding:10px 12px;
   }
-  input::placeholder,textarea::placeholder{color:#8a7a93}
+  input::placeholder,textarea::placeholder{color:#7b7f92}
   textarea{min-height:68px;resize:vertical}
   input[type=date]{color-scheme:dark}
 
   /* cabeçalho vivo */
   .live{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:22px 0 4px;font-size:15px;color:var(--muted)}
   .live strong{color:var(--branco);font-weight:600}
-  .live .pname{font-size:20px;color:var(--magenta2)}
+  .live .pname{font-size:20px;color:var(--azul2)}
 
   /* progresso + menu fixo */
-  .sticky{position:sticky;top:0;z-index:5;background:rgba(24,19,24,.94);backdrop-filter:blur(6px);padding:12px 0 10px;border-bottom:1px solid var(--line);margin-top:18px}
+  .sticky{position:sticky;top:0;z-index:5;background:rgba(13,13,18,.94);backdrop-filter:blur(6px);padding:12px 0 10px;border-bottom:1px solid var(--line);margin-top:18px}
   .prog{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px}
   .bar{flex:1;height:8px;background:var(--card2);border-radius:8px;overflow:hidden}
-  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--roxo4),var(--magenta));transition:width .25s}
+  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cinza4),var(--azul));transition:width .25s}
   .menu{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;position:relative}
   @media(max-width:900px){
     .menu{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -73,46 +72,46 @@
     .panel h3{font-size:21px}
   }
   .mi{font-family:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:.2s}
-  .mi:hover{border-color:var(--roxo4);background:var(--card2)}
-  .mi[aria-current="step"]{border-color:var(--magenta);background:var(--card2)}
-  .mi .n{display:block;font-size:11px;letter-spacing:.12em;color:var(--magenta2);font-weight:600}
+  .mi:hover{border-color:var(--cinza4);background:var(--card2)}
+  .mi[aria-current="step"]{border-color:var(--azul);background:var(--card2)}
+  .mi .n{display:block;font-size:11px;letter-spacing:.12em;color:var(--azul2);font-weight:600}
   .mi .t{display:block;font-size:14px;color:var(--branco);font-weight:600;line-height:1.25;margin:2px 0 6px}
   .st{display:inline-block;font-size:11px;border-radius:20px;padding:1px 9px;border:1px solid var(--line);color:var(--muted2)}
-  .st.and{border-color:var(--magenta2);color:var(--magenta2)}
+  .st.and{border-color:var(--azul2);color:var(--azul2)}
   .st.ok{border-color:var(--ok);color:var(--ok);background:rgba(79,214,156,.08)}
 
   /* painel da etapa */
-  .panel{margin-top:22px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-left:3px solid var(--magenta);border-radius:14px;padding:26px}
-  .panel .sub{color:var(--magenta2);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .panel{margin-top:22px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-left:3px solid var(--azul);border-radius:14px;padding:26px}
+  .panel .sub{color:var(--azul2);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
   .panel h3{font-size:24px;color:var(--branco);font-weight:600;margin-bottom:6px;letter-spacing:-.01em}
-  .panel .q{font-size:17px;color:#e3d4ea;margin-bottom:20px;max-width:720px}
+  .panel .q{font-size:17px;color:#dfe1ea;margin-bottom:20px;max-width:720px}
   .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:26px}
   @media(max-width:820px){.cols{grid-template-columns:1fr}}
-  .block-t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta2);font-weight:600;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .block-t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
   .ent{display:grid;gap:12px;margin-bottom:22px}
   .crit{list-style:none;display:grid;gap:9px;margin-bottom:22px}
-  .crit label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;cursor:pointer;font-size:14.5px;color:#cdbcd6}
-  .crit input{width:18px;height:18px;margin-top:3px;accent-color:var(--magenta)}
+  .crit label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;cursor:pointer;font-size:14.5px;color:#c5c8d4}
+  .crit input{width:18px;height:18px;margin-top:3px;accent-color:var(--azul)}
   .resp{font-size:14px;color:var(--muted);margin-bottom:22px}
   .resp b{color:var(--branco);font-weight:600}
-  .btn{font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;border-radius:10px;padding:10px 18px;border:1px solid var(--roxo4);background:transparent;color:var(--branco);transition:.2s}
-  .btn:hover{background:var(--roxo);border-color:var(--roxo3)}
-  .btn.pri{background:var(--magenta);border-color:var(--magenta);color:var(--branco)}
-  .btn.pri:hover{background:var(--magenta2);border-color:var(--magenta2)}
+  .btn{font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;border-radius:10px;padding:10px 18px;border:1px solid var(--cinza4);background:transparent;color:var(--branco);transition:.2s}
+  .btn:hover{background:var(--preto);border-color:var(--cinza3)}
+  .btn.pri{background:var(--azul);border-color:var(--azul);color:var(--branco)}
+  .btn.pri:hover{background:#1a4fc4;border-color:#1a4fc4}
   .btn[disabled]{opacity:.4;cursor:default}
   .btn.ghost{border-color:var(--line);color:var(--muted)}
   .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
   .exbtn{margin-bottom:10px}
-  .exbox{background:rgba(79,0,114,.25);border:1px solid var(--roxo3);border-radius:10px;padding:14px 16px;font-size:14px;color:#e3d4ea;margin-bottom:22px}
+  .exbox{background:rgba(33,96,232,.11);border:1px solid var(--cinza3);border-radius:10px;padding:14px 16px;font-size:14px;color:#dfe1ea;margin-bottom:22px}
   .exbox[hidden]{display:none}
-  .exbox b{color:var(--magenta2)}
+  .exbox b{color:var(--azul2)}
   .exbox ul{margin:8px 0 0 18px;display:grid;gap:4px}
 
   /* construtor de posicionamento */
-  .builder{margin-top:6px;border:1px dashed var(--roxo4);border-radius:12px;padding:16px;background:rgba(79,0,114,.12)}
+  .builder{margin-top:6px;border:1px dashed var(--cinza4);border-radius:12px;padding:16px;background:rgba(33,96,232,.05)}
   .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
-  .out{background:var(--bg);border:1px solid var(--magenta);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--branco)}
-  .out .ph{color:var(--magenta2)}
+  .out{background:var(--bg);border:1px solid var(--azul);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--branco)}
+  .out .ph{color:var(--azul2)}
 
   /* seções inferiores */
   .sec{margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px}
@@ -120,8 +119,8 @@
   .sec p.d{color:var(--muted);font-size:15px;max-width:700px;margin-bottom:18px}
   .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
   table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
-  th{background:var(--roxo);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:12.5px}
-  td{padding:10px 12px;border-bottom:1px solid var(--line);color:#cdbcd6;vertical-align:top}
+  th{background:var(--preto);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:12.5px}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);color:#c5c8d4;vertical-align:top}
   tr:last-child td{border-bottom:0}
   td.date{color:var(--branco);font-weight:600;white-space:nowrap}
   td.date.na{color:var(--muted2);font-weight:400}
@@ -133,12 +132,21 @@
   .foot{margin-top:28px;font-size:13px;color:var(--muted2)}
   .foot b{color:var(--branco);font-weight:600}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+  /* navegação entre as peças */
+  .backlnk{display:inline-block;margin-bottom:16px;color:var(--azul2);font-size:14px;text-decoration:none;font-weight:500}
+  .backlnk:hover{text-decoration:underline}
+  .sitenav{max-width:1080px;margin:34px auto 0;padding:16px max(16px,env(safe-area-inset-left)) 40px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#8b8fa1}
+  .sitenav a{color:#6aa0ff;text-decoration:none;padding:8px 0}
+  .sitenav a:hover{text-decoration:underline}
+  .sitenav b{color:#fff;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="eyebrow">Template · GTM · por Denise Redigolo da Silva</div>
+  <a class="backlnk" href="index.html">← Voltar ao portfólio</a>
+  <div class="eyebrow">Template · GTM (go-to-market) · por Denise Redigolo da Silva</div>
   <h1>Template de GTM <span class="hl">em 7 etapas</span></h1>
   <p class="lead">Preencha o plano de lançamento do seu produto, uma etapa por vez. Cada etapa tem uma pergunta, entregáveis e critérios para marcar como pronta.</p>
 
@@ -195,6 +203,7 @@
   <p class="foot">Autoria: <b>Denise Redigolo da Silva</b> · Marketing de Produto<br>O preenchimento fica salvo neste navegador. Para levar a outro lugar, use "Copiar resumo".</p>
 </div>
 
+<nav class="sitenav" aria-label="Outras peças do portfólio"><b>Portfólio:</b> <a href="index.html">Capa</a> <a href="case.html">Case</a> <a href="metodo.html">Demonstração do método</a> <a href="template.html">Template de GTM</a> <a href="dashboard.html">Dashboard de Product Marketing</a></nav>
 <script>
 (function(){
   var STAGES = [
@@ -252,7 +261,7 @@
     {w:12, foco:"Segunda revisão com dados", et:"7"}
   ];
   var TOTAL = STAGES.reduce(function(a,s){return a+s.crit.length;},0);
-  var KEY = "gtm-iob-template-v1";
+  var KEY = "gtm-template-v1";
 
   function blank(){
     return {proj:{prod:"",resp:"",data:""},

@@ -4,91 +4,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Denise Redigolo da Silva">
-<title>Portfólio de Marketing de Produto com IA</title>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+<meta name="description" content="Portfólio de Denise Redigolo da Silva, Especialista em Marketing de Produtos: case, método, template de GTM e dashboard de performance, construídos com IA.">
+<title>Denise Redigolo da Silva · Portfólio de Marketing de Produto</title>
 <style>
-  /* Layout: página-índice de uma coluna, feita para o celular. Cabeçalho curto e três cartões-link grandes, com alvo de toque de pelo menos 72px de altura. */
+  /* Layout: capa em coluna única, tema preto com azul royal. Cabeçalho com nome e contato, quatro peças numeradas, faixa que mostra como se conectam, vídeo e rodapé de contato. */
   :root{
     color-scheme: dark;
-    --roxo:#4f0072; --roxo3:#72338d; --roxo4:#844d9c;
-    --magenta:#ff005e; --magenta2:#ff4d8c;
-    --claro:#ebebeb; --branco:#ffffff;
-    --bg:#181318; --card:#241a28; --card2:#2e2233; --line:rgba(255,255,255,.12);
-    --muted:#b9a8c2; --muted2:#9a8aa3;
-    --font:'General Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --azul:#2160e8; --azul2:#6aa0ff;
+    --branco:#ffffff; --claro:#ebebeb;
+    --bg:#0d0d12; --card:#15151c; --card2:#1d1d27; --line:rgba(255,255,255,.12);
+    --muted:#b3b6c4; --muted2:#8b8fa1;
+    --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html{background:var(--bg)}
-  body{font-family:var(--font);background:var(--bg);color:var(--claro);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;
-    background-image:radial-gradient(1000px 520px at 85% -10%, rgba(79,0,114,.4), transparent 60%),
-                     radial-gradient(800px 460px at -10% 110%, rgba(255,0,94,.12), transparent 55%)}
-  .wrap{max-width:720px;margin:0 auto;padding:36px max(18px,env(safe-area-inset-right)) 64px max(18px,env(safe-area-inset-left))}
-  :focus-visible{outline:3px solid var(--magenta2);outline-offset:2px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta2);font-weight:600;margin-bottom:12px}
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--magenta);display:inline-block}
-  h1{font-size:clamp(28px,8vw,42px);line-height:1.1;font-weight:600;color:var(--branco);letter-spacing:-.02em;margin-bottom:12px;text-wrap:balance}
-  h1 .hl{color:var(--magenta2)}
-  .lead{font-size:16.5px;color:#cdbcd6}
-  .who{margin-top:16px;font-size:14px;color:var(--muted)}
-  .who b{color:var(--branco);font-weight:600}
-  .list{display:grid;gap:12px;margin-top:28px}
-  a.item{display:grid;grid-template-columns:44px 1fr 24px;gap:14px;align-items:center;min-height:84px;
-    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:inherit;transition:.2s}
-  a.item:hover,a.item:active{border-color:var(--magenta);background:var(--card2)}
-  .badge{width:44px;height:44px;border-radius:12px;background:var(--roxo);color:var(--branco);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px}
-  .item h2{font-size:17.5px;color:var(--branco);font-weight:600;line-height:1.25}
-  .item p{font-size:14px;color:var(--muted);margin-top:2px}
-  .go{color:var(--magenta2);font-size:22px;text-align:right}
-  .tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--magenta2);border:1px solid var(--magenta);border-radius:20px;padding:1px 8px;margin-bottom:4px}
-  .acoes{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-  .acoes h2{font-size:19px;color:var(--branco);font-weight:600;line-height:1.25;margin-bottom:8px}
-  .acoes p{font-size:15px;color:#cdbcd6;margin-bottom:14px}
-  .acoes video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
-  footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted2)}
+  html{background:var(--bg);scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--bg);color:var(--claro);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;
+    background-image:radial-gradient(1100px 560px at 85% -10%, rgba(33,96,232,.20), transparent 60%),
+                     radial-gradient(800px 460px at -10% 105%, rgba(33,96,232,.08), transparent 55%)}
+  .wrap{max-width:960px;margin:0 auto;padding:44px max(16px,env(safe-area-inset-right)) 70px max(16px,env(safe-area-inset-left))}
+  :focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:14px}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--azul);display:inline-block}
+  h1{font-size:clamp(32px,6vw,56px);line-height:1.06;font-weight:600;color:var(--branco);letter-spacing:-.025em;margin-bottom:16px;text-wrap:balance}
+  h1 .hl{color:var(--azul2)}
+  h2{font-size:26px;color:var(--branco);font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+  .lead{font-size:18px;color:#c5c8d4;max-width:720px}
+  .who{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13.5px;color:#c5c8d4}
+  .chip b{color:var(--branco);font-weight:600}
+  .contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;min-height:46px;font-family:inherit;font-size:15px;font-weight:600;text-decoration:none;color:var(--branco);background:var(--azul);border:1px solid var(--azul);border-radius:10px;padding:0 20px;transition:.2s}
+  .btn:hover{background:#1a4fc4;border-color:#1a4fc4}
+  .btn.sec{background:transparent;border-color:var(--line);color:#dfe1ea}
+  .btn.sec:hover{border-color:var(--azul2);color:var(--branco);background:transparent}
+
+  .jump{position:sticky;top:0;z-index:10;margin:26px calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:8px max(16px,env(safe-area-inset-left));background:rgba(13,13,18,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .jump a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:#c5c8d4;text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap}
+  .jump a:hover{border-color:var(--azul2);color:var(--branco)}
+  .jump a[aria-current="true"]{border-color:var(--azul);background:var(--card2);color:var(--branco)}
+  section{margin-top:46px;scroll-margin-top:72px}
+  .sec-n{font-size:12px;letter-spacing:.12em;color:var(--azul2);font-weight:600;text-transform:uppercase;margin-bottom:6px}
+  .sec-d{color:#c5c8d4;font-size:16px;max-width:700px;margin:4px 0 18px}
+
+  .items{display:grid;gap:12px;margin-top:18px}
+  a.item{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:84px;transition:.2s}
+  a.item:hover{border-color:var(--azul);background:var(--card2);transform:translateY(-1px)}
+  .item .num{width:44px;height:44px;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:18px;display:grid;place-items:center}
+  .item .tag{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:2px}
+  .item h3{font-size:19px;color:var(--branco);font-weight:600;line-height:1.25}
+  .item p{font-size:14.5px;color:var(--muted);margin-top:4px}
+  .item .go{font-size:26px;color:var(--azul2)}
+  @media (max-width:560px){a.item{grid-template-columns:auto 1fr;padding:16px}.item .go{display:none}}
+
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+  .flow div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
+  .flow b{display:block;color:var(--branco);font-size:15px}
+  .flow span{font-size:13.5px;color:var(--muted)}
+  .flow small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul2);font-weight:600;margin-bottom:4px}
+
+  video{display:block;width:100%;max-width:820px;border-radius:14px;border:1px solid var(--line);background:#000;margin-top:14px}
+  .vnote{font-size:13.5px;color:var(--muted2);margin-top:8px}
+  .vnote a{color:var(--azul2)}
+  .tagbeta{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--azul);color:var(--branco);border-radius:12px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+
+  footer{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted2);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
   footer b{color:var(--branco)}
+  footer a{color:var(--azul2);text-decoration:none;padding:6px 0;display:inline-block}
+  footer a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="eyebrow">Portfólio · Marketing de Produto</div>
-  <h1>Marketing de produto <span class="hl">com IA</span></h1>
-  <p class="lead">Quatro peças que mostram como construo e uso IA na rotina: um case, uma demonstração do método, um template de GTM para preencher e um dashboard de eficiência de mídia.</p>
-  <p class="who">Por <b>Denise Redigolo da Silva</b></p>
 
-  <nav class="list" aria-label="Peças do portfólio">
-    <a class="item" href="case.html">
-      <span class="badge" aria-hidden="true">1</span>
-      <span><h2>Case: playbook de produto com IA</h2><p>Problema, abordagem, meu papel, resultado e aprendizados.</p></span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="item" href="metodo.html">
-      <span class="badge" aria-hidden="true">2</span>
-      <span><h2>Demonstração do método</h2><p>Template, insumos, passo a passo e um playbook completo, com produto fictício.</p></span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="item" href="template.html">
-      <span class="badge" aria-hidden="true">3</span>
-      <span><h2>Template de GTM em 7 etapas</h2><p>Ferramenta para preencher: etapas, critérios, datas e resumo para copiar.</p></span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="item" href="dashboard.html">
-      <span class="badge" aria-hidden="true">4</span>
-      <span><h2>Dashboard de eficiência de mídia</h2><p>CPA, payback e LTV:CAC por produto, com dados anonimizados e filtros por período.</p></span>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
+  <div class="eyebrow">Portfólio · Marketing de Produto</div>
+  <h1>Marketing de produto, GTM e mensuração, <span class="hl">com IA</span></h1>
+  <p class="lead">Quatro peças que mostram como construo e uso IA na rotina de marketing de produto: do método que padroniza playbooks ao dashboard que transforma número em decisão.</p>
+
+  <div class="who">
+    <span class="chip"><b>Denise Redigolo da Silva</b></span>
+    <span class="chip">Especialista em Marketing de Produtos</span>
+    <span class="chip">+14 anos em marketing</span>
+    <span class="chip">Rio de Janeiro</span>
+  </div>
+  <div class="contact">
+    <a class="btn" href="https://www.linkedin.com/in/deniseredigolo" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="btn sec" href="mailto:denise.redigolo@gmail.com">denise.redigolo@gmail.com</a>
+  </div>
+
+  <nav class="jump" id="jump" aria-label="Ir para a seção">
+    <a href="#pecas" data-go="pecas">As quatro peças</a>
+    <a href="#conexao" data-go="conexao">Como se conectam</a>
+    <a href="#video" data-go="video">Vídeo</a>
+    <a href="#contato" data-go="contato">Contato</a>
   </nav>
 
-  <section class="acoes" aria-labelledby="acoes-titulo">
-    <span class="tag">Vídeo</span>
-    <h2 id="acoes-titulo">Ações de marketing em andamento</h2>
-    <p>Na IOB, produzi este vídeo para atualizar as áreas parceiras sobre os materiais de Marketing em andamento. A proposta era reunir os principais destaques em um formato que cada equipe pudesse assistir no seu horário e reservar as reuniões para decisões e alinhamentos que exigiam conversa.</p>
-    <video controls preload="metadata" playsinline aria-label="Vídeo: Ações de marketing em andamento">
-      <source src="acoes-de-mkt-em-andamento.mp4#t=0.1" type="video/mp4">
-      Seu navegador não reproduz este vídeo. <a href="acoes-de-mkt-em-andamento.mp4">Abrir o arquivo</a>.
-    </video>
+  <section id="pecas">
+    <div class="sec-n">Por onde começar</div>
+    <h2>As quatro peças</h2>
+    <p class="sec-d">A ordem sugerida vai do resultado ao método, do método ao lançamento e do lançamento à mensuração.</p>
+    <div class="items">
+      <a class="item" href="case.html">
+        <span class="num">1</span>
+        <span><span class="tag">Case</span><h3>Case: playbook de produto com IA</h3><p>Mostra o problema, a abordagem, o meu papel e o resultado: de 1 dia para 1 hora por playbook e de 1 semana para 2 horas por GTM.</p></span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="item" href="metodo.html">
+        <span class="num">2</span>
+        <span><span class="tag">Método</span><h3>Demonstração do método</h3><p>Mostra o template, os insumos, o prompt-mestre e um playbook completo, com produto fictício.</p></span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="item" href="template.html">
+        <span class="num">3</span>
+        <span><span class="tag">Ferramenta</span><h3>Template de GTM em 7 etapas</h3><p>Mostra como planejar um lançamento: etapas, critérios, datas e um resumo para copiar. Dá para preencher na própria página.</p></span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      <a class="item" href="dashboard.html">
+        <span class="num">4</span>
+        <span><span class="tag">Dashboard</span><h3>Dashboard de Performance de Product Marketing</h3><p>Mostra como medir o resultado do marketing de produto por cenário e transformar o número em hipótese e ação. Dados fictícios, com filtros de cenário, período e modelo de negócio.</p></span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+    </div>
   </section>
 
-  <footer>Autoria: <b>Denise Redigolo da Silva</b> · Marketing de Produto</footer>
+  <section id="conexao">
+    <div class="sec-n">Visão de conjunto</div>
+    <h2>Como as peças se conectam</h2>
+    <p class="sec-d">O mesmo raciocínio atravessa as quatro: estrutura fixa, evidência e decisão.</p>
+    <div class="flow">
+      <div><small>Organizar</small><b>Case e método</b><span>Transformam o que se sabe do produto em um playbook padronizado.</span></div>
+      <div><small>Planejar</small><b>Template de GTM</b><span>Leva o produto ao lançamento com etapas, critérios e datas.</span></div>
+      <div><small>Medir</small><b>Dashboard</b><span>Mede o resultado por cenário e indica o próximo passo.</span></div>
+    </div>
+  </section>
+
+  <section id="video">
+    <div class="sec-n">Comunicação com áreas parceiras</div>
+    <h2>Ações de marketing em andamento <span class="tagbeta">versão beta</span></h2>
+    <p class="sec-d">Vídeo de teste, produzido na IOB e sem dados originais. Atualizava as áreas parceiras sobre os materiais de Marketing em andamento, reunindo os destaques para que cada equipe assistisse no próprio horário e as reuniões ficassem para decisões e alinhamentos.</p>
+    <video controls preload="metadata" playsinline>
+      <source src="acoes-de-mkt-em-andamento.mp4" type="video/mp4">
+      Seu navegador não reproduz este vídeo.
+    </video>
+    <p class="vnote">Se o vídeo não abrir, <a href="acoes-de-mkt-em-andamento.mp4">abra o arquivo</a>.</p>
+  </section>
+
+  <footer id="contato">
+    <span><b>Denise Redigolo da Silva</b> · Especialista em Marketing de Produtos</span>
+    <span><a href="https://www.linkedin.com/in/deniseredigolo" target="_blank" rel="noopener">linkedin.com/in/deniseredigolo</a> · <a href="mailto:denise.redigolo@gmail.com">denise.redigolo@gmail.com</a></span>
+  </footer>
 </div>
+
+<script>
+(function(){
+  var bar=document.getElementById('jump');
+  function go(id){var e=document.getElementById(id);if(!e)return;var y=e.getBoundingClientRect().top+window.pageYOffset-bar.offsetHeight-8;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+  bar.addEventListener('click',function(e){var a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.getAttribute('data-go'))}});
+  var ids=['pecas','conexao','video','contato'],tk=0;
+  function mark(){var h=bar.offsetHeight+24,cur='';ids.forEach(function(i){var e=document.getElementById(i);if(e&&e.getBoundingClientRect().top<=h)cur=i});
+    bar.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-go')===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+  window.addEventListener('scroll',function(){if(!tk){tk=requestAnimationFrame(function(){tk=0;mark()})}},{passive:true});
+  mark();
+})();
+</script>
 </body>
 </html>
